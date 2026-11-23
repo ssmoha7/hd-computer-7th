@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: one lab bench with four stations as tabs. Dark, green-on-black, big mono digits. Single look by choice. */
+:root{
+  --bg:#0E1210; --panel:#171D19; --panel2:#1F2722; --line:#2D382F;
+  --fg:#EDF2EA; --muted:#9AA79A; --green:#76B900; --green-d:#4D7A00; --yellow:#FFD166; --red:#FF6B6B;
+  --display:'Fredoka','Trebuchet MS',sans-serif; --body:'Nunito Sans',Arial,sans-serif; --mono:'JetBrains Mono','Courier New',monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.4;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-size:clamp(30px,6vw,46px);margin:0;line-height:1.05}
+h1 span{color:var(--green)}
+h2{font-family:var(--display);font-size:24px;margin:0}
+p{margin:0}
+.sub{color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{font:700 16px var(--body);color:var(--fg);background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--green);color:#0E1210;border-color:var(--green)}
+nav button:focus-visible,.btn:focus-visible,input:focus-visible,.px:focus-visible,.bit:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.cols{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.cols>*{min-width:0}
+.missions{display:flex;flex-direction:column;gap:8px}
+.m{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px 14px}
+.m i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-style:normal;font-weight:700;color:#0E1210}
+.m.done i{background:var(--green);border-color:var(--green)}
+.m.done i::after{content:"✓"}
+.m.done{outline:2px solid var(--green-d)}
+.btn{font:700 15px var(--body);color:var(--fg);background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--green)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.mono{font-family:var(--mono)}
+.big{font-family:var(--mono);font-weight:700;font-size:clamp(40px,9vw,72px);line-height:1;color:var(--yellow)}
+.label{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+/* bit switches */
+.bits{display:flex;gap:6px;flex-wrap:nowrap}
+.bitcol{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0}
+.bit{width:100%;max-width:64px;aspect-ratio:3/4;border-radius:12px;border:3px solid var(--line);background:#0A0D0B;color:var(--muted);font:700 clamp(22px,5vw,34px) var(--mono);cursor:pointer;display:grid;place-items:center}
+.bit.on{background:var(--green);border-color:var(--green);color:#0E1210;box-shadow:0 0 18px #76B90066}
+.wt{font:13px var(--mono);color:var(--muted)}
+/* pixel grid */
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(100%,380px)}
+.px{aspect-ratio:1;border-radius:6px;border:0;background:#0A0D0B;cursor:pointer;padding:0}
+.px.on{background:var(--green);box-shadow:0 0 10px #76B90055}
+.rows{display:flex;flex-direction:column;gap:4px;flex:1;min-width:240px}
+.row{display:grid;grid-template-columns:24px 1fr 64px;gap:8px;align-items:center}
+.row span{color:var(--muted);font:13px var(--mono)}
+input[type=text],input[type=number]{font:700 20px var(--mono);color:var(--fg);background:#0A0D0B;border:2px solid var(--line);border-radius:8px;padding:6px 10px;width:100%;min-width:0}
+input.bad{border-color:var(--red)}
+.pixwrap{display:flex;flex-direction:column;gap:12px;flex:1;min-width:260px}
+/* text table */
+.tbl{display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.t{display:grid;grid-template-columns:44px 56px minmax(220px,1fr);gap:12px;align-items:center;background:var(--panel2);border-radius:10px;padding:6px 12px}
+.t .ch{font:700 26px var(--mono);color:var(--yellow);text-align:center}
+.t .n{font:16px var(--mono);color:var(--muted)}
+.dots{display:flex;gap:4px}
+.dots b{flex:1;max-width:34px;aspect-ratio:1;border-radius:6px;background:#0A0D0B;display:grid;place-items:center;font:700 14px var(--mono);color:var(--muted)}
+.dots b.on{background:var(--green);color:#0E1210}
+.msg{font:700 20px var(--mono);letter-spacing:.08em;word-break:break-all;line-height:1.6}
+.note{font-size:15px;color:var(--muted)}
+/* color */
+.swatch{height:150px;border-radius:14px;border:3px solid var(--line);flex:1;min-width:200px}
+.chan{display:flex;flex-direction:column;gap:6px}
+.chan .head{display:flex;justify-content:space-between;font:700 18px var(--mono)}
+.chan .bits .bit{max-width:48px;font-size:20px}
+.ok{color:var(--green);font-weight:700}
+
+/* logic station */
+.chip{font:700 18px var(--mono);color:var(--fg);background:#0A0D0B;border:3px solid var(--line);border-radius:12px;padding:12px 18px;cursor:pointer;min-width:84px}
+.chip.on{background:var(--green);border-color:var(--green);color:#0E1210}
+.lamp{width:84px;height:84px;border-radius:50%;background:#0A0D0B;border:4px solid var(--line);display:grid;place-items:center;font:700 22px var(--mono);color:var(--muted)}
+.lamp.on{background:var(--yellow);border-color:var(--yellow);color:#0E1210;box-shadow:0 0 34px #FFD16699}
+select{font:700 16px var(--body);color:var(--fg);background:#0A0D0B;border:2px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100%}
+select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.tt{border-collapse:collapse;font:16px var(--mono)}
+.tt th,.tt td{border:1px solid var(--line);padding:6px 12px;text-align:center}
+.tt th{color:var(--green);background:var(--panel2)}
+.tt tr.cur td{background:#2A3A12}
+.tt td.good{color:var(--green)} .tt td.bad{color:var(--red)}
+.lvl{background:var(--panel2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.lvl.pass{outline:2px solid var(--green)}
+.expr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.notl{display:inline-flex;gap:4px;align-items:center;font-size:14px;color:var(--muted)}
+.rule{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--panel2);border-radius:10px;padding:8px 10px}
+.rule b{color:var(--green);font-family:var(--mono)}
+canvas{width:100%;max-width:640px;height:auto;border-radius:14px;border:3px solid var(--line);background:#0A0D0B;display:block;touch-action:none}
+.stat{font:700 18px var(--mono)}
+
+/* vault mission */
+.stg{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.stg.locked{opacity:.4;pointer-events:none}
+.stg.pass{border-color:var(--green)}
+.stg h3{margin:0;font:600 20px var(--display)}
+.stg h3 small{display:block;font:700 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.res{background:#10200A;border:2px dashed var(--green);border-radius:12px;padding:10px 14px;font:700 18px var(--mono);color:var(--yellow)}
+.res small{display:block;font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.rowline{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.rowline .tag{font:700 18px var(--mono);color:var(--yellow);min-width:110px}
+.bytebox{font:700 18px var(--mono);letter-spacing:.06em}
+.palsw{width:54px;height:54px;border-radius:10px;border:3px solid var(--line)}
+.paint{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(100%,360px)}
+.paint button{aspect-ratio:1;border:0;border-radius:5px;cursor:pointer;padding:0}
+.paint button:focus-visible{outline:3px solid var(--yellow)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:90px}
+.bars div{width:34px;border-radius:6px 6px 0 0;min-height:2px}
+textarea{font:700 16px var(--mono);color:var(--fg);background:#0A0D0B;border:2px solid var(--line);border-radius:8px;padding:8px;width:100%;min-height:70px}
+.mid2{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.mid2>*{min-width:0}
+
+.ltab{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.lt{font:14px var(--mono);background:#0A0D0B;border-radius:8px;padding:4px 8px;color:var(--muted)}
+.lt b{color:var(--yellow);font-size:16px;margin-right:6px}
+.idea{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#13230A,#171D19);border:2px solid var(--green);border-radius:18px;padding:18px 20px}
+.idea svg{flex:none}
+.idea .tx{flex:1;min-width:240px;display:flex;flex-direction:column;gap:6px}
+.idea .big{font:600 clamp(20px,4vw,28px)/1.2 var(--display);color:var(--fg)}
+.idea .where{color:var(--muted);font-size:16px}
+.idea .where b{color:var(--green)}
+.prove{background:var(--panel);border:2px solid var(--yellow);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.prove .q{font:600 22px var(--display)}
+.donecode{background:#10200A;border:2px dashed var(--green);border-radius:12px;padding:10px 14px;font:700 20px var(--mono);color:var(--yellow)}
+nav button.proved::after{content:" ✓";color:var(--yellow)}
+
+.ltab{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.lt{font:14px var(--mono);background:#0A0D0B;border-radius:8px;padding:4px 8px;color:var(--muted)}
+.lt b{color:var(--yellow);font-size:16px;margin-right:6px}
+.idea{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#13230A,#171D19);border:2px solid var(--green);border-radius:18px;padding:18px 20px}
+.idea svg{flex:none}
+.idea .tx{flex:1;min-width:240px;display:flex;flex-direction:column;gap:6px}
+.idea .big{font:600 clamp(20px,4vw,28px)/1.2 var(--display);color:var(--fg)}
+.idea .where{color:var(--muted);font-size:16px}
+.idea .where b{color:var(--green)}
+.prove{background:var(--panel);border:2px solid var(--yellow);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.prove .q{font:600 22px var(--display)}
+.donecode{background:#10200A;border:2px dashed var(--green);border-radius:12px;padding:10px 14px;font:700 20px var(--mono);color:var(--yellow)}
+nav button.proved::after{content:" ✓";color:var(--yellow)}
+@media (prefers-reduced-motion:no-preference){.bit,.px{transition:background .12s,box-shadow .12s}}
+.prizeart{display:flex;justify-content:center;animation:prizepop .9s ease-out}.prizeart svg{max-width:100%;height:auto}.prize{text-align:center;border-color:var(--yellow)!important}@keyframes prizepop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="label">Class 2 · hands on</p>
+    <h1>Binary <span>Lab</span></h1>
+    <p class="sub">A computer knows two symbols: 0 and 1. Everything you see on a screen is built from them. Five labs. Each lab has one big idea. Do the steps, then prove you understood it to get your result code.</p>
+  </header>
+  <nav role="tablist" aria-label="Labs">
+    <button role="tab" id="tab-0" aria-selected="true" data-t="0">Lab 1 · Numbers and letters</button>
+    <button role="tab" id="tab-1" aria-selected="false" data-t="1">Lab 2 · Pixels and color</button>
+    <button role="tab" id="tab-2" aria-selected="false" data-t="2">Lab 3 · Gates</button>
+    <button role="tab" id="tab-3" aria-selected="false" data-t="3">Lab 4 · Adding</button>
+    <button role="tab" id="tab-4" aria-selected="false" data-t="4">Lab 5 · Treasure hunt</button>
+  </nav>
+
+  <!-- Station 1 -->
+  <section class="card" id="s0">
+    <h2>Step 1 · Flip the switches</h2>
+    <p class="sub">Each switch is a bit: 0 is off, 1 is on. Every switch has a weight under it. A lit switch adds its weight. Add the lit weights to get the number. Example: 4 and 1 lit means 4 + 1 = 5.</p>
+    <div class="cols">
+      <div style="flex:2;min-width:300px;display:flex;flex-direction:column;gap:8px">
+        <div class="bits" id="b1"></div>
+        <div class="bits" id="w1"></div>
+      </div>
+      <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:6px">
+        <p class="label">The number</p>
+        <p class="big" id="dec1">0</p>
+        <p class="mono sub" id="sum1"></p>
+        <p class="sub">Letter with that code: <b class="mono" id="chr1" style="color:var(--yellow);font-size:22px"></b></p>
+      </div>
+    </div>
+    <div class="missions" id="m0"></div>
+  </section>
+
+  <!-- Station 2 -->
+  <section class="card" id="s1" hidden>
+    <h2>Step 1 · Paint with bits</h2>
+    <p class="sub">A picture is a grid of tiny squares called pixels. A lit pixel is 1 and a dark pixel is 0. Click the squares to draw. Here every pixel is just one switch, so you only get two colors: dark or lit.</p>
+    <div class="cols">
+      <div class="pixwrap" style="flex:none;width:min(100%,380px)">
+        <div class="grid" id="grid" role="group" aria-label="8 by 8 pixel picture"></div>
+        <p class="note" id="mem"></p>
+      </div>
+      <div class="rows" id="rows"></div>
+    </div>
+    <div>
+      <p class="label" style="margin-bottom:8px">Tools to change your picture</p>
+      <div class="btns" id="ops"></div>
+    </div>
+    <div>
+      <p class="label" style="margin-bottom:8px">Load a picture</p>
+      <div class="btns" id="presets"></div>
+    </div>
+    <p class="sub" style="color:var(--yellow)">Only two colors? To get more colors, each pixel needs more switches. That is the next step.</p>
+    <div class="missions" id="m1"></div>
+  </section>
+
+  <!-- Station 3 -->
+  <section class="card" id="s2" hidden>
+    <h2>Step 2 · Letters are numbers too</h2>
+    <p class="sub">Every letter has its own pattern of 8 bits that everyone agrees on. Type a name and see its patterns. The table below lists all of them.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:420px">
+      <label class="label" for="txt">Type your name</label>
+      <input type="text" id="txt" value="Ali" maxlength="10" autocomplete="off">
+    </div>
+    <div class="tbl" id="tbl"></div>
+    <p class="note" id="tcount"></p>
+    <div>
+      <p class="label" style="margin-bottom:8px">Letter table (every capital letter and its 8 bits)</p>
+      <div class="ltab" id="ltab"></div>
+    </div>
+    <div class="card" style="background:var(--panel2);border-color:var(--line)">
+      <p class="label">Secret message</p>
+      <p class="msg" id="secret"></p>
+      <p class="sub">Each group of 8 bits is one letter. Find each group in the letter table above and read its letter.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;max-width:420px"><input type="text" id="guess" placeholder="Your answer" autocomplete="off" style="flex:1;min-width:140px"><button class="btn" id="hint">Show hint</button></div>
+      <p id="hintbox" class="mono sub" hidden></p>
+    </div>
+    <div class="missions" id="m2"></div>
+  </section>
+
+  <!-- Station 4 -->
+  <section class="card" id="s3" hidden>
+    <h2>Step 2 · One pixel, three numbers</h2>
+    <p class="sub">In Step 1 a pixel was one switch. A color pixel has three groups of 8 switches: Red, Green and Blue. Each group makes a number from 0 to 255, like in Lab 1. 0 means no light and 255 means full light. The big square is one pixel. Flip the switches and watch its color change.</p>
+    <div class="cols">
+      <div class="swatch" id="sw" role="img" aria-label="Color preview"></div>
+      <div style="flex:3;min-width:300px;display:flex;flex-direction:column;gap:14px" id="chans"></div>
+    </div>
+    <p class="mono" id="hexout" style="font-size:20px"></p>
+    <div class="missions" id="m3"></div>
+  </section>
+  <!-- Station 5 -->
+  <section class="card" id="s4" hidden>
+    <h2>Step 3 · Your name in pixels</h2>
+    <p class="sub">Every letter on a screen is a tiny 8 by 8 picture. Type your name, then change pixels to make your letters your own.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:420px">
+      <label class="label" for="nm">Your name (letters only, up to 8)</label>
+      <input type="text" id="nm" value="" placeholder="Type here" maxlength="8" autocomplete="off">
+    </div>
+    <div class="btns" id="nmrow" style="gap:16px;align-items:flex-start;flex-wrap:wrap"></div>
+    <p class="note" id="nmcount"></p>
+    <div class="btns"><button class="btn" id="nmcopy" type="button">Copy my name as numbers</button><span class="note" id="nmmsg"></span></div>
+    <div class="missions" id="m4"></div>
+  </section>
+
+  <!-- Station 6 -->
+  <section class="card" id="s5" hidden>
+    <h2>Gates: rule boxes that say yes or no</h2>
+    <p class="sub">A gate looks at 0s and 1s and answers 0 or 1. AND, OR and NOT are three kinds of gate. Do part A. Parts B and C are extra if you finish early.</p>
+
+    <h2 style="font-size:20px;color:var(--green)">A · Gate lab</h2>
+    <div class="cols">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="btns" style="align-items:center"><button class="chip" id="gA" type="button">A = 0</button><button class="chip" id="gB" type="button">B = 0</button>
+        <label class="label" for="gsel" style="margin-left:8px">Gate</label>
+        <select id="gsel"><option>AND</option><option>OR</option><option>NOT A</option><option>XOR</option></select></div>
+        <div id="gcirc" role="img" aria-label="Circuit drawing with a battery, switches and a lamp"></div><p class="sub" id="gtxt"></p>
+      </div>
+      <table class="tt" id="gtt"></table>
+    </div>
+
+    <h2 style="font-size:20px;color:var(--green)">B · Extra: open the door</h2>
+    <div id="lvls" style="display:flex;flex-direction:column;gap:12px"></div>
+
+    <h2 style="font-size:20px;color:var(--green)">C · Extra: write your own game</h2>
+    <p class="sub">Your rules run 60 times a second. Press Space (or hold the button) to play. Break it on purpose, then fix it.</p>
+    <canvas id="cv" width="640" height="240"></canvas>
+    <div class="btns" style="align-items:center"><button class="btn" id="gjump" type="button">Hold = Space key</button><button class="btn" id="grestart" type="button">Restart</button><span class="stat" id="gstat"></span></div>
+    <div id="rules" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="btns"><button class="btn" id="addrule" type="button">+ Add rule</button><button class="btn" id="resetrules" type="button">Reset to the example game</button></div>
+    <div class="missions" id="m5"></div>
+  </section>
+
+  <!-- Station 7 -->
+  <section class="card" id="s6" hidden>
+    <h2>Treasure hunt: Captain Bit's chest</h2>
+    <p class="sub">Help Captain Bit open his treasure chest. Three locks guard it. Solve a lock to open the next one, then report its result code to your teacher.</p>
+    <div id="mroot" style="display:flex;flex-direction:column;gap:14px"></div>
+  </section>
+
+  <!-- Station 8: adder -->
+  <section class="card" id="s7" hidden>
+    <h2>Adding</h2>
+    <p class="sub">Press A and B to add two bits. The Sum lamp shows the answer digit. The Carry lamp lights when the answer is too big for one digit (1 + 1 = 10: Sum 0, Carry 1). Try all four cases.</p>
+    <div class="cols">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="btns"><button class="chip" id="hA" type="button">A = 0</button><button class="chip" id="hB" type="button">B = 0</button></div>
+        <div class="btns" style="gap:18px;align-items:center"><div style="text-align:center"><div class="lamp" id="hS">0</div><p class="note">Sum</p></div><div style="text-align:center"><div class="lamp" id="hC">0</div><p class="note">Carry</p></div></div>
+        <p class="sub" id="hmsg"></p>
+      </div>
+      <table class="tt" id="htt"></table>
+    </div>
+    <h2 style="font-size:20px;color:var(--green)">Step 2 · Add bigger numbers</h2>
+    <p class="sub">Switch the bits of A and B. Each box adds one column, like adding with a pencil. Its Carry goes to the next box.</p>
+    <div class="cols">
+      <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:8px"><p class="label">A</p><div class="bits" id="adA"></div><div class="bits" id="adAw"></div><p class="label">B</p><div class="bits" id="adB"></div></div>
+      <div style="flex:1;min-width:200px"><p class="label">Answer</p><p class="big" id="adR">0</p><p class="mono sub" id="adBits"></p></div>
+    </div>
+    <div class="bits" id="chain" style="flex-wrap:wrap;gap:8px"></div>
+    <div class="missions" id="m7"></div>
+  </section>
+
+  <!-- Station 9: encryption -->
+  <section class="card" id="s8" hidden>
+    <h2>Lock a message with a key</h2>
+    <p class="sub">A key is a row of 8 switches. Wherever the key has a 1, that bit of every letter is flipped (0 becomes 1, 1 becomes 0). That scrambles the message. Flip with the same key again and it comes back.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:420px"><label class="label" for="etxt">Your secret message</label><input type="text" id="etxt" value="HELLO" maxlength="10" autocomplete="off"></div>
+    <div><p class="label" style="margin-bottom:6px">Your key (switch bits to build it)</p><div class="bits" id="ekey" style="max-width:480px"></div><div class="bits" id="ekeyw" style="max-width:480px"></div></div>
+    <div class="tbl" id="etbl"></div>
+    <p class="note" id="eout"></p>
+    <h2 style="font-size:20px;color:var(--green)">Step 2 · Unlock</h2>
+    <p class="sub">To unlock, run the locked letters through the same key again. Tick the box and read what comes back.</p>
+    <label class="notl" style="font-size:16px"><input type="checkbox" id="eunlock"> Flip the locked letters with the same key again (unlock)</label>
+    <p class="msg" id="eun"></p>
+    <h2 style="font-size:20px;color:var(--green)">Step 3 · Crack it</h2>
+    <p class="sub">A spy sent this locked message. You do not know the key. Try keys until real words appear. Count your tries.</p>
+    <div class="msg" id="ecs"></div>
+    <div class="rowline"><button class="btn" id="eminus" type="button">- 1</button><input type="number" id="eguess" min="0" max="255" value="0" style="max-width:110px"><button class="btn" id="eplus" type="button">+ 1</button><span class="stat" id="etries"></span></div>
+    <div class="bits" id="ecrk" style="max-width:480px"></div>
+    <p class="msg" id="ecp"></p>
+    <div class="btns"><button class="btn" id="eauto" type="button">Let the computer try all 256 keys</button><span class="note" id="eautomsg"></span></div>
+    <div class="card" style="background:var(--panel2)">
+      <p class="label">Why longer keys are safer</p>
+      <div style="overflow-x:auto"><table class="tt"><tr><th>Key size</th><th>Possible keys</th><th>Time to try them all at 1 billion keys per second</th></tr>
+      <tr><td>8 bits</td><td>256</td><td>far less than a blink</td></tr>
+      <tr><td>16 bits</td><td>65,536</td><td>far less than a blink</td></tr>
+      <tr><td>40 bits</td><td>about 1.1 trillion</td><td>about 18 minutes</td></tr>
+      <tr><td>128 bits</td><td>about 340 trillion trillion trillion</td><td>far longer than the age of the universe</td></tr></table></div>
+      <p class="note">Each extra bit doubles the number of keys. Real apps use keys with 128 or more switches.</p>
+    </div>
+    <div class="missions" id="m8"></div>
+  </section>
+
+  <section class="card" id="s9" hidden>
+    <h2>Step 3 · A real picture</h2>
+    <p class="sub">A real picture is a big grid of pixels, and every pixel is three numbers. Hover over the picture to read them. Drag to pick a block, then change it with the tools. Use XOR twice with the same key to bring it back.</p>
+    <iframe src="pixels/" title="Pixel Playground" style="width:100%;height:780px;border:2px solid var(--line);border-radius:14px;background:#0E1210"></iframe>
+    <p class="sub"><a href="pixels/" target="_blank" rel="noopener" style="color:var(--green)">Open it in its own tab</a> if the window is too small.</p>
+    <div class="missions" id="m9"></div>
+  </section>
+</div>
+
+<script>
+
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  var WEIGHTS=[128,64,32,16,8,4,2,1];
+
+  /* tabs */
+  var tabs=document.querySelectorAll('nav button');
+  tabs.forEach(function(b){b.addEventListener('click',function(){showLab(+b.dataset.t)})});
+
+  /* missions (once done, a step stays ticked) */
+  var MS={};
+  function missions(id,list){
+    var box=$('#'+id),items=list.map(function(t){var d=el('div','m');d.appendChild(el('i'));d.appendChild(el('span',null,t));box.appendChild(d);return d});
+    MS[id]=items;
+    return function(i,ok){if(ok)items[i].classList.add('done')};
+  }
+
+  /* reusable bit switch row */
+  function bitRow(host,wHost,get,set,small){
+    var btns=[];
+    WEIGHTS.forEach(function(w,i){
+      var col=el('div','bitcol');var b=el('button','bit','0');b.type='button';b.setAttribute('aria-label','Bit worth '+w);
+      b.addEventListener('click',function(){set(get()^w)});btns.push(b);col.appendChild(b);host.appendChild(col);
+      if(wHost){wHost.appendChild(el('div','bitcol')).appendChild(el('span','wt',String(w)))}
+    });
+    return function(){var v=get();btns.forEach(function(b,i){var on=(v&WEIGHTS[i])>0;b.classList.toggle('on',on);b.textContent=on?'1':'0';b.setAttribute('aria-pressed',on)})};
+  }
+
+  /* Station 1 */
+  var v1=0,m0=missions('m0',['Make 5','Make 12','Make 21','Turn every switch on','Make 65 and read its letter']);
+  var draw1=bitRow($('#b1'),$('#w1'),function(){return v1},function(v){v1=v;up1()});
+  function up1(){
+    draw1();$('#dec1').textContent=v1;
+    var parts=WEIGHTS.filter(function(w){return v1&w});
+    $('#sum1').textContent=parts.length?parts.join(' + ')+' = '+v1:'nothing lit = 0';
+    $('#chr1').textContent=(v1>=32&&v1<127)?String.fromCharCode(v1):'(not a letter)';
+    m0(0,v1===5);m0(1,v1===12);m0(2,v1===21);m0(3,v1===255);m0(4,v1===65);
+  }
+  up1();
+
+  /* Station 2 */
+  var rows=[0,0,0,0,0,0,0,0];
+  var m1=missions('m1',['Load the smiley, then change it into a sad face','Type these 8 numbers into the boxes on the right: 24, 60, 126, 255, 24, 24, 24, 24','Press Invert on any picture','Draw your own initial or a tiny character']);
+  var PRESETS={Smiley:[60,66,165,129,165,153,66,60],Heart:[0,102,255,255,126,60,24,0],Invader:[24,60,126,219,255,36,90,165],Arrow:[24,60,126,255,24,24,24,24],Blank:[0,0,0,0,0,0,0,0]};
+  var grid=$('#grid'),pxs=[],inBits=[],inDec=[];
+  for(var r=0;r<8;r++)for(var c=0;c<8;c++){(function(r,c){var p=el('button','px');p.type='button';p.setAttribute('aria-label','Row '+(r+1)+' column '+(c+1));p.addEventListener('click',function(){rows[r]^=(128>>c);up2()});grid.appendChild(p);pxs.push(p)})(r,c)}
+  var rowsBox=$('#rows');
+  for(var r2=0;r2<8;r2++){(function(r){
+    var d=el('div','row');d.appendChild(el('span',null,'R'+(r+1)));
+    var a=el('input');a.type='text';a.maxLength=8;a.inputMode='numeric';a.setAttribute('aria-label','Row '+(r+1)+' bits');
+    a.addEventListener('input',function(){
+      var s=a.value.replace(/[^01]/g,'');if(s!==a.value)a.value=s;
+      if(s.length===8){rows[r]=parseInt(s,2);a.classList.remove('bad');up2(a)}else{a.classList.toggle('bad',s.length>0)}
+    });
+    a.addEventListener('blur',function(){a.value=pad(rows[r]);a.classList.remove('bad')});
+    var n=el('input');n.type='number';n.min=0;n.max=255;n.setAttribute('aria-label','Row '+(r+1)+' number');
+    n.addEventListener('input',function(){var x=parseInt(n.value,10);if(!isNaN(x)&&x>=0&&x<=255){rows[r]=x;up2(null,n)}});
+    n.addEventListener('blur',function(){n.value=rows[r]});
+    d.appendChild(a);d.appendChild(n);rowsBox.appendChild(d);inBits.push(a);inDec.push(n);
+  })(r2)}
+  function pad(v){var s=v.toString(2);return '00000000'.slice(s.length)+s}
+  function same(a,b){return a.every(function(x,i){return x===b[i]})}
+  var sawInvert=false,loadedSmiley=false,changedSmiley=false;
+  function up2(skipBits,skipDec){
+    for(var i=0;i<64;i++){pxs[i].classList.toggle('on',(rows[(i/8)|0]&(128>>(i%8)))>0)}
+    for(var r=0;r<8;r++){if(inBits[r]!==skipBits)inBits[r].value=pad(rows[r]);if(inDec[r]!==skipDec)inDec[r].value=rows[r];inBits[r].classList.remove('bad')}
+    var ones=0;rows.forEach(function(v){ones+=pad(v).split('1').length-1});
+    $('#mem').textContent='The picture is 64 switches (8 rows of 8). '+ones+' of them are on.';
+    if(loadedSmiley&&!same(rows,PRESETS.Smiley))changedSmiley=true;
+    m1(0,changedSmiley);m1(1,same(rows,PRESETS.Arrow));m1(2,sawInvert);m1(3,rows.some(function(v){return v})&&!Object.keys(PRESETS).some(function(k){return same(rows,PRESETS[k])})&&ones>=8);
+  }
+  var ops={
+    'Invert (flip every bit)':function(){sawInvert=true;rows=rows.map(function(v){return v^255})},
+    'Mirror left-right':function(){rows=rows.map(function(v){return parseInt(pad(v).split('').reverse().join(''),2)})},
+    'Flip upside down':function(){rows=rows.slice().reverse()},
+    'Clear':function(){rows=rows.map(function(){return 0})}
+  };
+  Object.keys(ops).forEach(function(k){var b=el('button','btn',k);b.type='button';b.addEventListener('click',function(){ops[k]();up2()});$('#ops').appendChild(b)});
+  Object.keys(PRESETS).forEach(function(k){var b=el('button','btn',k);b.type='button';b.addEventListener('click',function(){rows=PRESETS[k].slice();loadedSmiley=(k==='Smiley');changedSmiley=false;up2()});$('#presets').appendChild(b)});
+  up2();
+
+  /* Station 3 */
+  var m2=missions('m2',['Type your own name','Type a capital A and a small a','Decode the secret message','Type a 4 letter word']);
+  var typed=false,txt=$('#txt');
+  function up3(){
+    var s=txt.value,tbl=$('#tbl');tbl.textContent='';
+    for(var i=0;i<s.length;i++){
+      var code=s.charCodeAt(i)&255,t=el('div','t');
+      t.appendChild(el('span','ch',s[i]));t.appendChild(el('span','n',String(code)));
+      var d=el('div','dots');pad(code).split('').forEach(function(x){var b=el('b',x==='1'?'on':'',x);d.appendChild(b)});t.appendChild(d);tbl.appendChild(t);
+    }
+    $('#tcount').textContent=s.length?s.length+' letters × 8 bits = '+(s.length*8)+' bits.':'';
+    if(s.toLowerCase()!=='ali'&&s.length>0)typed=true;
+    m2(0,typed);m2(3,s.length===4);
+    m2(1,/a/.test(s)&&/A/.test(s));
+  }
+  txt.addEventListener('input',up3);up3();
+  var SECRET='NVIDIA';
+  $('#secret').textContent=SECRET.split('').map(function(c){return pad(c.charCodeAt(0))}).join(' ');
+  $('#guess').addEventListener('input',function(){var ok=this.value.trim().toUpperCase()===SECRET;m2(2,ok);this.style.borderColor=ok?'var(--green)':''});
+  $('#hint').addEventListener('click',function(){var h=$('#hintbox');h.hidden=false;h.textContent='A=65 B=66 C=67 D=68 E=69 F=70 G=71 H=72 I=73 J=74 K=75 L=76 M=77 N=78 O=79 P=80 Q=81 R=82 S=83 T=84 U=85 V=86 W=87 X=88 Y=89 Z=90'});
+
+  /* Station 4 */
+  var rgb=[118,185,0];
+  var m3=missions('m3',['Make pure red','Make yellow (red + green light)','Make white','Make your own favorite color']);
+  var upd4=[],chans=$('#chans'),names=['Red','Green','Blue'],cols=['#FF6B6B','#76B900','#6BB6FF'];
+  names.forEach(function(n,i){
+    var ch=el('div','chan'),h=el('div','head'),nm=el('span',null,n);nm.style.color=cols[i];var val=el('span',null,'0');h.appendChild(nm);h.appendChild(val);
+    var bits=el('div','bits');ch.appendChild(h);ch.appendChild(bits);chans.appendChild(ch);
+    var f=bitRow(bits,null,function(){return rgb[i]},function(v){rgb[i]=v;up4()});
+    upd4.push(function(){f();val.textContent=rgb[i]});
+  });
+  function up4(){
+    upd4.forEach(function(f){f()});
+    $('#sw').style.background='rgb('+rgb.join(',')+')';
+    $('#hexout').textContent='RGB = '+rgb.join(', ')+'   in bits: '+rgb.map(pad).join(' ');
+    var r=rgb[0],g=rgb[1],b=rgb[2];
+    m3(0,r===255&&g===0&&b===0);m3(1,r===255&&g===255&&b===0);m3(2,r===255&&g===255&&b===255);
+    m3(3,!(r===118&&g===185&&b===0)&&!(r===255&&g===0&&b===0)&&!(r===255&&g===255&&b===0)&&!(r===255&&g===255&&b===255)&&!(r===0&&g===0&&b===0));
+  }
+  up4();
+  /* Station 5 */
+  var FONT={A:'01110 10001 10001 11111 10001 10001 10001',B:'11110 10001 10001 11110 10001 10001 11110',C:'01110 10001 10000 10000 10000 10001 01110',D:'11110 10001 10001 10001 10001 10001 11110',E:'11111 10000 10000 11110 10000 10000 11111',F:'11111 10000 10000 11110 10000 10000 10000',G:'01110 10001 10000 10111 10001 10001 01111',H:'10001 10001 10001 11111 10001 10001 10001',I:'01110 00100 00100 00100 00100 00100 01110',J:'00111 00010 00010 00010 00010 10010 01100',K:'10001 10010 10100 11000 10100 10010 10001',L:'10000 10000 10000 10000 10000 10000 11111',M:'10001 11011 10101 10101 10001 10001 10001',N:'10001 11001 10101 10011 10001 10001 10001',O:'01110 10001 10001 10001 10001 10001 01110',P:'11110 10001 10001 11110 10000 10000 10000',Q:'01110 10001 10001 10001 10101 10010 01101',R:'11110 10001 10001 11110 10100 10010 10001',S:'01111 10000 10000 01110 00001 00001 11110',T:'11111 00100 00100 00100 00100 00100 00100',U:'10001 10001 10001 10001 10001 10001 01110',V:'10001 10001 10001 10001 10001 01010 00100',W:'10001 10001 10001 10101 10101 11011 10001',X:'10001 10001 01010 00100 01010 10001 10001',Y:'10001 10001 01010 00100 00100 00100 00100',Z:'11111 00001 00010 00100 01000 10000 11111'};
+  function glyph(ch){var f=FONT[ch];var out=[0];(f?f.split(' '):['00000','00000','00000','00000','00000','00000','00000']).forEach(function(r){out.push(parseInt('0'+r+'00',2))});return out}
+  var m4=missions('m4',['Type your name and see it as pixels','Change at least one pixel to make a letter your own']);
+  var glyphs=[],nmEdited=false,lastName='';
+  function renderName(){
+    var box=$('#nmrow');box.textContent='';
+    glyphs.forEach(function(rowsArr,gi){
+      var card=el('div');card.style.cssText='display:flex;flex-direction:column;gap:6px;width:112px';
+      var g=el('div','grid');g.style.cssText='width:112px;gap:2px';
+      for(var r=0;r<8;r++)for(var c=0;c<8;c++){(function(r,c){var p=el('button','px'+((rowsArr[r]&(128>>c))?' on':''));p.type='button';p.style.borderRadius='3px';p.setAttribute('aria-label','Letter '+(gi+1)+' row '+(r+1)+' column '+(c+1));p.addEventListener('click',function(){rowsArr[r]^=(128>>c);nmEdited=true;renderName()});g.appendChild(p)})(r,c)}
+      card.appendChild(g);card.appendChild(el('p','mono sub',rowsArr.join(' ')));box.appendChild(card);
+    });
+    $('#nmcount').textContent=glyphs.length?glyphs.length+' letters. Each letter is an 8 by 8 picture.':'';
+    m4(0,glyphs.length>0);m4(1,nmEdited);
+  }
+  $('#nm').addEventListener('input',function(){
+    var s=this.value.toUpperCase().replace(/[^A-Z]/g,'');if(this.value!==s&&this.value.toUpperCase()!==s)this.value=s;
+    glyphs=s.split('').map(glyph);nmEdited=false;renderName();
+  });
+  $('#nmcopy').addEventListener('click',function(){
+    var t=glyphs.map(function(g){return g.join(' ')}).join('\n'),msg=$('#nmmsg');
+    var done=function(){msg.textContent='Copied.'};var fail=function(){msg.textContent='Could not copy. Select and copy the numbers under each letter.'};
+    try{navigator.clipboard.writeText(t).then(done,fail)}catch(e){fail()}
+  });
+  renderName();
+
+  /* Station 6: logic */
+
+  /* circuit drawing */
+  function ev(n,v){if(n.t==='sw'){var x=!!v[n.v];return n.neg?!x:x}return n.t==='ser'?n.c.every(function(c){return ev(c,v)}):n.c.some(function(c){return ev(c,v)})}
+  function Lay(n,v,names){
+    if(n.t==='sw')return {w:96,h:58,m:26,draw:function(x,y,col){
+      var yy=y+26,closed=ev(n,v),b=closed?[x+78,yy]:[x+74,yy-26];
+      return '<path d="M'+x+' '+yy+'H'+(x+16)+'M'+(x+78)+' '+yy+'H'+(x+96)+'" stroke="'+col+'" stroke-width="5" fill="none"/>'+
+      '<circle cx="'+(x+16)+'" cy="'+yy+'" r="5" fill="#EDF2EA"/><circle cx="'+(x+78)+'" cy="'+yy+'" r="5" fill="#EDF2EA"/>'+
+      '<path d="M'+(x+16)+' '+yy+'L'+b[0]+' '+b[1]+'" stroke="#EDF2EA" stroke-width="5" stroke-linecap="round" fill="none"/>'+
+      '<text x="'+(x+48)+'" y="'+(y+54)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="15" fill="'+(closed?'#76B900':'#9AA79A')+'">'+(n.neg?'NOT ':'')+names[n.v]+'</text>'}};
+    var ch=n.c.map(function(c){return Lay(c,v,names)});
+    if(n.t==='ser'){
+      var mid=Math.max.apply(null,ch.map(function(c){return c.m})),below=Math.max.apply(null,ch.map(function(c){return c.h-c.m})),w=0;ch.forEach(function(c){w+=c.w});w+=22*(ch.length-1);
+      return {w:w,h:mid+below,m:mid,draw:function(x,y,col){var o='',cx2=x;ch.forEach(function(c,i){o+=c.draw(cx2,y+mid-c.m,col);cx2+=c.w;if(i<ch.length-1){o+='<path d="M'+cx2+' '+(y+mid)+'h22" stroke="'+col+'" stroke-width="5"/>';cx2+=22}});return o}}}
+    var mw=Math.max.apply(null,ch.map(function(c){return c.w})),yy=0,pos=ch.map(function(c){var p=yy;yy+=c.h+14;return p}),H=yy-14,top=pos[0]+ch[0].m,bot=pos[ch.length-1]+ch[ch.length-1].m;
+    return {w:mw+48,h:H,m:(top+bot)/2,draw:function(x,y,col){
+      var o='<path d="M'+(x+12)+' '+(y+top)+'V'+(y+bot)+'M'+(x+mw+36)+' '+(y+top)+'V'+(y+bot)+'" stroke="'+col+'" stroke-width="5" fill="none"/>';
+      o+='<path d="M'+x+' '+(y+(top+bot)/2)+'h12M'+(x+mw+36)+' '+(y+(top+bot)/2)+'h12" stroke="'+col+'" stroke-width="5"/>';
+      ch.forEach(function(c,i){var cy=y+pos[i];o+='<path d="M'+(x+12)+' '+(cy+c.m)+'h12M'+(x+24+c.w)+' '+(cy+c.m)+'H'+(x+mw+36)+'" stroke="'+col+'" stroke-width="5"/>'+c.draw(x+24,cy,col)});return o}}
+  }
+  var UID=0;
+  function circuit(node,vals,names){
+    var lit=ev(node,vals),col=lit?'#76B900':'#4A554C',e=Lay(node,vals,names),id='g'+(UID++),X=30,EX=70,EY=24,yT=EY+e.m,yB=EY+e.h+44,RX=EX+e.w+60,W=RX+70,Hh=yB+24,bc=(yT+yB)/2;
+    var o='<svg viewBox="0 0 '+W+' '+Hh+'" width="'+Math.round(W*1.3)+'" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="'+id+'"><stop offset="0" stop-color="#FFD166" stop-opacity=".9"/><stop offset="1" stop-color="#FFD166" stop-opacity="0"/></radialGradient></defs>';
+    o+='<g stroke-linecap="round" stroke-linejoin="round">';
+    o+='<path d="M'+X+' '+(bc-22)+'V'+yT+'H'+EX+'M'+(EX+e.w)+' '+yT+'H'+RX+'V'+(bc-26)+'M'+RX+' '+(bc+26)+'V'+yB+'H'+X+'V'+(bc+22)+'" stroke="'+col+'" stroke-width="5" fill="none"/>';
+    o+=e.draw(EX,EY,col);
+    // battery
+    o+='<path d="M'+(X-16)+' '+(bc-22)+'H'+(X+16)+'" stroke="#EDF2EA" stroke-width="5"/><path d="M'+(X-9)+' '+(bc-8)+'H'+(X+9)+'" stroke="#EDF2EA" stroke-width="8"/><path d="M'+(X-16)+' '+(bc+6)+'H'+(X+16)+'" stroke="#EDF2EA" stroke-width="5"/><path d="M'+(X-9)+' '+(bc+20)+'H'+(X+9)+'" stroke="#EDF2EA" stroke-width="8"/>';
+        // bulb
+    if(lit)o+='<circle cx="'+RX+'" cy="'+bc+'" r="58" fill="url(#'+id+')"/>';
+    o+='<circle cx="'+RX+'" cy="'+(bc-4)+'" r="24" fill="'+(lit?'#FFD166':'#18201B')+'" stroke="'+(lit?'#FFE9A8':'#9AA79A')+'" stroke-width="4"/>';
+    o+='<path d="M'+(RX-9)+' '+(bc+12)+'L'+(RX-6)+' '+(bc-6)+'L'+(RX)+' '+(bc+4)+'L'+(RX+6)+' '+(bc-6)+'L'+(RX+9)+' '+(bc+12)+'" fill="none" stroke="'+(lit?'#B0701A':'#9AA79A')+'" stroke-width="3"/>';
+    o+='<rect x="'+(RX-12)+'" y="'+(bc+18)+'" width="24" height="10" rx="3" fill="#9AA79A"/>';
+    o+='<text x="'+(RX+34)+'" y="'+(bc+5)+'" font-family="JetBrains Mono,monospace" font-weight="700" font-size="16" fill="'+(lit?'#FFD166':'#9AA79A')+'">'+(lit?'ON':'OFF')+'</text>';
+    return o+'</g></svg>'}
+  function gnode(){var a={t:'sw',v:0,neg:0},na={t:'sw',v:0,neg:1},b={t:'sw',v:1,neg:0},nb={t:'sw',v:1,neg:1};
+    return gate==='AND'?{t:'ser',c:[a,b]}:gate==='OR'?{t:'par',c:[a,b]}:gate==='XOR'?{t:'par',c:[{t:'ser',c:[a,nb]},{t:'ser',c:[na,b]}]}:na}
+  var m5=missions('m5',['Gate lab: make the lamp light with AND','Gate lab: with OR, find all 3 ways to light the lamp','Pass all 5 door levels','Game: score 3 coins','Game: survive 15 seconds','Break it on purpose: make the character jump while in the air']);
+  var gA=0,gB=0,gate='AND',orSeen={},gDone=[false,false,false,false,false,false];
+  function gout(a,b,g){return g==='AND'?(a&&b):g==='OR'?(a||b):g==='XOR'?(a!==b):!a}
+  function gup(){
+    var o=gout(gA,gB,gate)?1:0;
+    $('#gA').textContent='A = '+gA;$('#gA').classList.toggle('on',!!gA);
+    $('#gB').textContent='B = '+gB;$('#gB').classList.toggle('on',!!gB);
+    $('#gB').hidden=(gate==='NOT A');
+    $('#gcirc').innerHTML=circuit(gnode(),[gA,gB],['A','B']);
+    var tx={AND:'AND: switches in a row (series). Current flows only if every switch is closed.',OR:'OR: switches side by side (parallel). Current can flow through either one.',XOR:'XOR: two paths in parallel, each with one normal and one NOT switch. The lamp is on when exactly one of A and B is 1.','NOT A':'NOT: this switch is normally closed. Pressing it (A = 1) opens the circuit, so the lamp turns off.'};
+    $('#gtxt').textContent=tx[gate];
+    var t=$('#gtt');t.textContent='';
+    var h=el('tr');(gate==='NOT A'?['A','Lamp']:['A','B','Lamp']).forEach(function(x){h.appendChild(el('th',null,x))});t.appendChild(h);
+    (gate==='NOT A'?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]]).forEach(function(r){
+      var tr=el('tr',(r[0]===gA&&(gate==='NOT A'||r[1]===gB))?'cur':'');
+      r.forEach(function(x){tr.appendChild(el('td',null,String(x)))});
+      tr.appendChild(el('td',null,String(gout(r[0],r[1],gate)?1:0)));t.appendChild(tr)});
+    if(gate==='AND'&&o)gDone[0]=true;
+    if(gate==='OR'&&o)orSeen[gA+''+gB]=1;
+    m5(0,gDone[0]);m5(1,Object.keys(orSeen).length>=3);
+  }
+  $('#gA').addEventListener('click',function(){gA^=1;gup()});
+  $('#gB').addEventListener('click',function(){gB^=1;gup()});
+  $('#gsel').addEventListener('change',function(){gate=this.value;gup()});
+  gup();
+
+  /* door levels */
+  var LV=[
+    {n:'Level 1 · The light',d:'The light turns on when switch A and switch B are both on.',v:['A switch A','B switch B'],f:function(x){return x[0]&&x[1]}},
+    {n:'Level 2 · The alarm',d:'The alarm rings when the window is open or the door is open.',v:['A window open','B door open'],f:function(x){return x[0]||x[1]}},
+    {n:'Level 3 · The safe',d:'The safe opens when the code is right and the alarm is not armed.',v:['A code is right','B alarm armed'],f:function(x){return x[0]&&!x[1]}},
+    {n:'Level 4 · The elevator',d:'The elevator moves when the door is closed, and someone pressed the button inside or called it from outside.',v:['A door closed','B button inside','C called outside'],f:function(x){return x[0]&&(x[1]||x[2])}},
+    {n:'Level 5 · The jump rule',d:'The character jumps when space is pressed, it is on the ground, and it is not stunned.',v:['A space pressed','B on the ground','C stunned'],f:function(x){return x[0]&&x[1]&&!x[2]}}
+  ];
+  var lvPass=[false,false,false,false,false];
+  function combos(n){var o=[];for(var i=0;i<(1<<n);i++){var r=[];for(var k=n-1;k>=0;k--)r.push((i>>k)&1);o.push(r)}return o}
+  LV.forEach(function(L,li){
+    var box=el('div','lvl'),n=L.v.length;box.appendChild(el('p','label',L.n));box.appendChild(el('p',null,L.d));
+    var ex=el('div','expr'),st={v:[0,1,2].slice(0,n),nt:[0,0,0],op:['AND','AND']};
+    function mkSel(opts,val,cb){var s2=document.createElement('select');opts.forEach(function(o,i){var op=el('option',null,o[1]);op.value=o[0];s2.appendChild(op)});s2.value=val;s2.addEventListener('change',function(){cb(s2.value)});return s2}
+    function slot(k){var w=el('span','notl');var c=document.createElement('input');c.type='checkbox';c.setAttribute('aria-label','NOT');c.addEventListener('change',function(){st.nt[k]=c.checked?1:0;chk()});w.appendChild(c);w.appendChild(document.createTextNode('NOT'));ex.appendChild(w);
+      ex.appendChild(mkSel(L.v.map(function(x,i){return [String(i),x.split(' ')[0]]}),String(st.v[k]),function(v){st.v[k]=+v;chk()}))}
+    function opSel(k){ex.appendChild(mkSel([['AND','AND'],['OR','OR']],'AND',function(v){st.op[k]=v;chk()}))}
+    ex.appendChild(el('b','mono','Rule: '));
+    if(n===3){ex.appendChild(el('span','mono','('))}
+    slot(0);opSel(0);slot(1);
+    if(n===3){ex.appendChild(el('span','mono',')'));opSel(1);slot(2)}
+    box.appendChild(ex);
+    var leg=el('p','note',L.v.join(' · '));box.appendChild(leg);
+    var inp=[0,0,0],chipRow=el('div','btns'),cdiv=el('div'),wl=el('p','note');
+    L.v.forEach(function(x,k){var c=el('button','chip',x[0]+' = 0');c.type='button';c.addEventListener('click',function(){inp[k]^=1;c.textContent=x[0]+' = '+inp[k];c.classList.toggle('on',!!inp[k]);paint()});chipRow.appendChild(c)});
+    box.appendChild(chipRow);box.appendChild(cdiv);box.appendChild(wl);
+    var tbl=el('table','tt');box.appendChild(tbl);var res=el('p','ok');box.appendChild(res);
+    function ap(a,o,b){return o==='AND'?(a&&b):(a||b)}
+    function mine(x){var g=function(k){var v=!!x[st.v[k]];return st.nt[k]?!v:v};var r=ap(g(0),st.op[0],g(1));if(n===3)r=ap(r,st.op[1],g(2));return r}
+    function nodeOf(){var l=function(k){return {t:'sw',v:st.v[k],neg:st.nt[k]}};var a={t:st.op[0]==='AND'?'ser':'par',c:[l(0),l(1)]};if(n===3)a={t:st.op[1]==='AND'?'ser':'par',c:[a,l(2)]};return a}
+    function paint(){var vals=inp.slice(0,n);cdiv.innerHTML=circuit(nodeOf(),vals,L.v.map(function(x){return x[0]}));wl.textContent='Your lamp: '+(mine(vals)?'ON':'OFF')+'.   Wanted lamp: '+(L.f(vals)?'ON':'OFF')+'.  Flip the switches above and compare.'}
+    function chk(){
+      paint();tbl.textContent='';var h=el('tr');L.v.map(function(x){return x[0]}).concat(['Wanted','Yours','']).forEach(function(x){h.appendChild(el('th',null,x))});tbl.appendChild(h);
+      var all=true;combos(n).forEach(function(c){var w=L.f(c)?1:0,m=mine(c)?1:0,tr=el('tr');c.forEach(function(x){tr.appendChild(el('td',null,String(x)))});tr.appendChild(el('td',null,String(w)));tr.appendChild(el('td',null,String(m)));tr.appendChild(el('td',w===m?'good':'bad',w===m?'✓':'✗'));if(w!==m)all=false;tbl.appendChild(tr)});
+      box.classList.toggle('pass',all);res.textContent=all?'Door open! Your rule matches every case.':'';lvPass[li]=all;m5(2,lvPass.every(Boolean));
+    }
+    chk();$('#lvls').appendChild(box);
+  });
+
+  /* game */
+  var G=172,cv=$('#cv'),cx=cv.getContext('2d');
+  var CONDS=[['space','Space is pressed'],['ground','Character is on the ground'],['spike','Touching a spike'],['coin','Touching a coin'],['high','Character is high up']];
+  var ACTS=[['jump','Jump'],['fall','Fall (gravity)'],['over','Game over'],['score','Score + 1']];
+  var EX=function(){return [
+    {n1:0,c1:'space',op:'AND',n2:0,c2:'ground',a:'jump'},
+    {n1:1,c1:'ground',op:'',n2:0,c2:'ground',a:'fall'},
+    {n1:0,c1:'spike',op:'',n2:0,c2:'ground',a:'over'},
+    {n1:0,c1:'coin',op:'',n2:0,c2:'ground',a:'score'}]};
+  var R=EX(),keyDown=false,S;
+  function reset(){S={y:G,vy:0,score:0,over:false,t:0,sx:700,cxp:950,cy:110}}
+  reset();
+  function cval(c){
+    var px=60,pw=28,py=S.y;
+    if(c==='space')return keyDown;
+    if(c==='ground')return S.y>=G;
+    if(c==='high')return S.y<110;
+    if(c==='spike')return S.sx<px+pw-4&&S.sx+24>px+4&&py+pw>G+4;
+    if(c==='coin')return S.cxp-12<px+pw&&S.cxp+12>px&&S.cy+12>py&&S.cy-12<py+pw;
+    return false}
+  function rv(n,c){var v=cval(c);return n?!v:v}
+  function stepGame(){
+    if(S.over)return;
+    S.t++;S.sx-=4.5;S.cxp-=3;
+    if(S.sx<-30)S.sx=640+Math.random()*320;
+    if(S.cxp<-30){S.cxp=700+Math.random()*300;S.cy=90+Math.random()*80}
+    var fired=R.map(function(r){var a=rv(r.n1,r.c1);return r.op===''?a:(r.op==='AND'?(a&&rv(r.n2,r.c2)):(a||rv(r.n2,r.c2)))});
+    R.forEach(function(r,i){if(!fired[i])return;
+      if(r.a==='jump'){if(S.y<G-2)gDone[5]=true;S.vy=-12;if(S.y>=G)S.y=G-1}
+      else if(r.a==='fall'){S.vy+=0.7;S.y+=S.vy;if(S.y>=G){S.y=G;S.vy=0}}
+      else if(r.a==='over'){S.over=true}
+      else if(r.a==='score'){S.score++;S.cxp=-100}});
+    if(S.y<-60)S.y=-60;
+    m5(3,S.score>=3||gDone[3]);if(S.score>=3)gDone[3]=true;
+    if(S.t/60>=15&&!S.over)gDone[4]=true;
+    m5(4,gDone[4]);m5(5,gDone[5]);
+  }
+  function drawGame(){
+    cx.clearRect(0,0,640,240);cx.fillStyle='#16213A';cx.fillRect(0,0,640,240);
+    cx.fillStyle='#4D7A00';cx.fillRect(0,G+28,640,40);cx.fillStyle='#76B900';cx.fillRect(0,G+28,640,6);
+    cx.fillStyle='#E5484D';cx.beginPath();cx.moveTo(S.sx,G+28);cx.lineTo(S.sx+12,G);cx.lineTo(S.sx+24,G+28);cx.fill();
+    cx.fillStyle='#FFD166';cx.beginPath();cx.arc(S.cxp,S.cy,12,0,7);cx.fill();
+    cx.fillStyle=S.over?'#9AA79A':'#FFD166';cx.fillRect(60,S.y,28,28);cx.fillStyle='#111';cx.fillRect(68,S.y+8,4,6);cx.fillRect(78,S.y+8,4,6);
+    if(S.over){cx.fillStyle='#000a';cx.fillRect(0,0,640,240);cx.fillStyle='#fff';cx.font='700 34px sans-serif';cx.textAlign='center';cx.fillText('GAME OVER',320,120);cx.font='18px sans-serif';cx.fillText('Press Restart',320,150);cx.textAlign='left'}
+    $('#gstat').textContent='Score '+S.score+'   Time '+(S.t/60).toFixed(0)+'s';
+  }
+  function loop(){stepGame();drawGame();requestAnimationFrame(loop)}
+  loop();
+  window.addEventListener('keydown',function(e){if(e.key===' '&&e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'&&e.target.tagName!=='BUTTON'){keyDown=true;if(!$('#s5').hidden)e.preventDefault()}});
+  window.addEventListener('keyup',function(e){if(e.key===' ')keyDown=false});
+  var jb=$('#gjump');['pointerdown'].forEach(function(ev){jb.addEventListener(ev,function(){keyDown=true})});['pointerup','pointerleave','pointercancel'].forEach(function(ev){jb.addEventListener(ev,function(){keyDown=false})});
+  $('#grestart').addEventListener('click',reset);
+  function mk(opts,val,cb){var s2=document.createElement('select');opts.forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];s2.appendChild(op)});s2.value=val;s2.addEventListener('change',function(){cb(s2.value)});return s2}
+  function notBox(val,cb){var w=el('span','notl'),c=document.createElement('input');c.type='checkbox';c.checked=!!val;c.setAttribute('aria-label','NOT');c.addEventListener('change',function(){cb(c.checked?1:0)});w.appendChild(c);w.appendChild(document.createTextNode('NOT'));return w}
+  function renderRules(){
+    var box=$('#rules');box.textContent='';
+    R.forEach(function(r,i){
+      var d=el('div','rule');d.appendChild(el('b',null,'IF'));
+      d.appendChild(notBox(r.n1,function(v){r.n1=v}));d.appendChild(mk(CONDS,r.c1,function(v){r.c1=v}));
+      d.appendChild(mk([['','(nothing else)'],['AND','AND'],['OR','OR']],r.op,function(v){r.op=v;renderRules()}));
+      if(r.op){d.appendChild(notBox(r.n2,function(v){r.n2=v}));d.appendChild(mk(CONDS,r.c2,function(v){r.c2=v}))}
+      d.appendChild(el('b',null,'THEN'));d.appendChild(mk(ACTS,r.a,function(v){r.a=v}));
+      var x=el('button','btn','Delete');x.type='button';x.addEventListener('click',function(){R.splice(i,1);renderRules()});d.appendChild(x);box.appendChild(d)});
+  }
+  $('#addrule').addEventListener('click',function(){if(R.length<8){R.push({n1:0,c1:'space',op:'',n2:0,c2:'ground',a:'jump'});renderRules()}});
+  $('#resetrules').addEventListener('click',function(){R=EX();renderRules();reset()});
+  renderRules();
+
+
+  /* Station 7: treasure hunt */
+  (function(){
+    var root=$('#mroot'),done=[false,false,false],boxes=[],resEls=[];
+    var GOLD=[255,190,32];
+    function rgb(c){return 'rgb('+c.join(',')+')'}
+    function stage(n,kicker,title,desc){
+      var b=el('div','stg'+(n?' locked':'')),h=el('h3');h.appendChild(el('small',null,kicker));h.appendChild(document.createTextNode(title));
+      b.appendChild(h);b.appendChild(el('p','sub',desc));
+      var body=el('div');body.style.cssText='display:flex;flex-direction:column;gap:12px';b.appendChild(body);
+      var res=el('div','res');res.hidden=true;b.appendChild(res);root.appendChild(b);boxes[n]=b;resEls[n]=res;return body}
+    function complete(n,text){
+      if(done[n])return;done[n]=true;boxes[n].classList.add('pass');
+      var r=resEls[n];r.hidden=false;r.textContent='';r.appendChild(el('small',null,'Result code to report'));r.appendChild(document.createTextNode(text));
+      if(boxes[n+1])boxes[n+1].classList.remove('locked');
+      if(done.every(Boolean)){fin.hidden=false;try{fin.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+    }
+    function rowOf(host,get,set,wh){var d=el('div','bits');var wd=el('div','bits');var f=bitRow(d,wh?wd:null,get,set);host.appendChild(d);if(wh)host.appendChild(wd);return f}
+    var story=el('div','stg');story.appendChild(el('h3',null,'The story'));
+    story.appendChild(el('p','sub','Captain Bit the pirate hid his treasure in a locked chest. The chest has three locks, and each lock only opens with 0s and 1s. Open a lock to unlock the next one. Report each result code to your teacher. Open all three and the treasure is yours!'));
+    root.appendChild(story);
+    var fin=el('div','stg prize');fin.hidden=true;
+
+    /* Lock 1 */
+    (function(){
+      var body=stage(0,'Lock 1 of 3','The riddle lock','Solve the riddle, then spell the answer with the switches, one letter on each row. Use the letter table to find the pattern of each letter. Your switches show the letter they spell.');
+      var q=el('p','msg','I open every lock, but I am not a door. I have three letters. What am I?');body.appendChild(q);
+      var hb=el('button','btn','Show hint');hb.type='button';var hp=el('p','note','');hp.hidden=true;hb.addEventListener('click',function(){hp.hidden=false;hp.textContent='It is a small piece of metal. You put it in the lock and turn it.'});
+      var hr=el('div','btns');hr.appendChild(hb);body.appendChild(hr);body.appendChild(hp);
+      var T='KEY',V=[0,0,0],draws=[],letters=[];
+      for(var i0=0;i0<3;i0++)(function(i){
+        var box=el('div');box.style.cssText='display:flex;flex-direction:column;gap:6px';
+        var top=el('div','rowline');top.appendChild(el('span','tag','Letter '+(i+1)));var lt=el('b','mono','');lt.style.cssText='font-size:30px;color:var(--green)';top.appendChild(lt);box.appendChild(top);letters.push(lt);
+        var f=rowOf(box,function(){return V[i]},function(v){V[i]=v;chk()},true);draws.push(f);body.appendChild(box)})(i0);
+      var tbl=el('div','ltab');body.appendChild(tbl);ltable(tbl);
+      function chk(){
+        var s='';draws.forEach(function(d,i){d();var ch=(V[i]>=65&&V[i]<=90)?String.fromCharCode(V[i]):'';letters[i].textContent=ch;s+=ch});
+        if(s===T)complete(0,'KEY')}
+      chk();
+    })();
+
+    /* Lock 2 */
+    (function(){
+      var body=stage(1,'Lock 2 of 3','The parrot message','Captain Bit\'s parrot squawked a message in 0s and 1s. Each group of 8 bits is one letter. Find each group in the letter table, and read its letter. Type the word.');
+      var msg='GOLD'.split('').map(function(c){return pad(c.charCodeAt(0))}).join(' ');
+      body.appendChild(el('p','msg',msg));
+      var row=el('div','rowline'),inp=el('input');inp.type='text';inp.placeholder='Your answer';inp.style.maxWidth='260px';inp.autocomplete='off';row.appendChild(inp);body.appendChild(row);
+      var lt=el('div','ltab');body.appendChild(lt);ltable(lt);
+      inp.addEventListener('input',function(){var ok=inp.value.trim().toUpperCase()==='GOLD';inp.style.borderColor=ok?'var(--green)':'';if(ok)complete(1,'GOLD')});
+    })();
+
+    /* Lock 3 */
+    (function(){
+      var body=stage(2,'Lock 3 of 3','The gold color lock','The last lock only opens for the color of gold. Every color on a screen is three numbers: Red, Green, Blue. The gold color is given below in 0s and 1s. Set the three rows of switches to match it. Watch the bars and the swatch.');
+      var cur=[0,0,0],draws=[],tgtEl=el('p','bytebox'),sw=el('div','palsw'),bars=el('div','bars');
+      var names=['Red','Green','Blue'],cols=['#FF6B6B','#76B900','#6BB6FF'],bd=[];
+      tgtEl.textContent='Gold:  '+GOLD.map(pad).join('  ');body.appendChild(tgtEl);
+      names.forEach(function(n,k){var wrap=el('div');wrap.style.cssText='display:flex;flex-direction:column;gap:4px';var top=el('div','rowline');var t=el('span','tag',n);t.style.color=cols[k];top.appendChild(t);var v=el('b','mono','0');top.appendChild(v);wrap.appendChild(top);
+        var f=rowOf(wrap,function(){return cur[k]},function(x){cur[k]=x;up()},true);draws.push([f,v]);body.appendChild(wrap)});
+      var viz=el('div','rowline');viz.appendChild(sw);[0,1,2].forEach(function(k){var d=el('div');d.style.background=cols[k];bars.appendChild(d);bd.push(d)});viz.appendChild(bars);viz.appendChild(el('span','note','Bars: how much red, green and blue light.'));body.appendChild(viz);
+      function up(){
+        draws.forEach(function(d,k){d[0]();d[1].textContent=cur[k]});
+        sw.style.background=rgb(cur);bd.forEach(function(d,k){d.style.height=Math.max(2,Math.round(cur[k]/255*88))+'px'});
+        if(cur[0]===GOLD[0]&&cur[1]===GOLD[1]&&cur[2]===GOLD[2])complete(2,'Gold = '+GOLD.join(', '));
+      }
+      up();
+    })();
+
+    /* Prize */
+    (function(){
+      var g=rgb(GOLD),coins='';
+      [[110,166],[132,160],[154,166],[176,158],[198,166],[220,160],[242,166],[143,150],[165,148],[187,150],[209,148],[176,138]].forEach(function(p){coins+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="15" fill="'+g+'" stroke="#8a6d00" stroke-width="3"/>'});
+      var svg='<svg width="360" height="280" viewBox="0 0 360 280" role="img" aria-label="An open treasure chest with gold coins and a golden pirate hat">'
+       +'<polygon points="90,170 270,170 255,120 105,120" fill="#7A4F2A" stroke="#3B2412" stroke-width="4"/>'
+       +'<rect x="80" y="170" width="200" height="90" rx="8" fill="#6B4423" stroke="#3B2412" stroke-width="4"/>'
+       +coins
+       +'<rect x="80" y="196" width="200" height="14" fill="'+g+'" stroke="#8a6d00" stroke-width="2"/><rect x="170" y="190" width="20" height="30" rx="4" fill="'+g+'" stroke="#8a6d00" stroke-width="2"/>'
+       +'<path d="M60 100 Q110 38 180 48 Q250 38 300 100 Q180 122 60 100 Z" fill="'+g+'" stroke="#8a6d00" stroke-width="4"/>'
+       +'<circle cx="180" cy="76" r="14" fill="#F4F4F2"/><circle cx="175" cy="73" r="3" fill="#111"/><circle cx="186" cy="73" r="3" fill="#111"/>'
+       +'<path d="M252 56 Q300 4 332 30 Q287 34 260 64 Z" fill="#E64040" stroke="#8B1E1E" stroke-width="3"/>'
+       +'<polygon points="60,40 66,54 80,56 68,64 72,78 60,70 48,78 52,64 40,56 54,54" fill="#FFF3B0"/><polygon points="318,150 322,160 332,162 324,168 326,178 318,172 310,178 312,168 304,162 314,160" fill="#FFF3B0"/>'
+       +'</svg>';
+      var h=el('h3',null,'Treasure found!');h.style.color='var(--yellow)';fin.appendChild(h);
+      var holder=el('div');holder.innerHTML=svg;holder.className='prizeart';fin.appendChild(holder);
+      fin.appendChild(el('p','sub','You opened the chest. Inside: a pile of gold and Captain Bit\'s golden hat! The gold has the exact color YOU mixed with switches. Report your three result codes to your teacher: KEY, GOLD and the gold color.'));
+      root.appendChild(fin);
+    })();
+  })();
+
+
+  /* ---------- letter table ---------- */
+  function ltable(host){for(var c=65;c<=90;c++){var d=el('div','lt');var b=el('b',null,String.fromCharCode(c));d.appendChild(b);d.appendChild(document.createTextNode(pad(c)));host.appendChild(d)}}
+  ltable($('#ltab'));
+
+  /* ---------- Lab 3: adder ---------- */
+  (function(){
+    var m=missions('m7',['Press A and B to make 1 + 1 and light the Carry lamp','Set A = 5 and B = 2 and read the answer','Bonus: make 15 + 1 and watch the carry travel']);
+    var a=0,b=0,seenC=false;
+    function hup(){
+      var s=a^b,c=a&b;
+      $('#hA').textContent='A = '+a;$('#hA').classList.toggle('on',!!a);$('#hB').textContent='B = '+b;$('#hB').classList.toggle('on',!!b);
+      $('#hS').textContent=s;$('#hS').classList.toggle('on',!!s);$('#hC').textContent=c;$('#hC').classList.toggle('on',!!c);
+      $('#hmsg').textContent=a+' + '+b+' = '+(c?'1':'')+s+' in binary'+(c?'  (Sum 0, Carry 1: that is "two")':'');
+      var t=$('#htt');t.textContent='';var h=el('tr');['A','B','Sum','Carry','Answer'].forEach(function(x){h.appendChild(el('th',null,x))});t.appendChild(h);
+      [[0,0],[0,1],[1,0],[1,1]].forEach(function(r){var tr=el('tr',(r[0]===a&&r[1]===b)?'cur':'');var ss=r[0]^r[1],cc=r[0]&r[1];[r[0],r[1],ss,cc,(cc?'1':'')+ss].forEach(function(x){tr.appendChild(el('td',null,String(x)))});t.appendChild(tr)});
+      if(c)seenC=true;m(0,seenC);
+    }
+    $('#hA').addEventListener('click',function(){a^=1;hup()});$('#hB').addEventListener('click',function(){b^=1;hup()});hup();
+    var A=0,B=0;
+    function nb(host,wh,get,set){var bs=[];for(var i=3;i>=0;i--){(function(i){var col=el('div','bitcol'),bt=el('button','bit','0');bt.type='button';bt.addEventListener('click',function(){set(get()^(1<<i))});col.appendChild(bt);host.appendChild(col);bs.push([bt,i]);if(wh){var w=el('div','bitcol');w.appendChild(el('span','wt',String(1<<i)));wh.appendChild(w)}})(i)}
+      return function(){var v=get();bs.forEach(function(x){var on=(v>>x[1])&1;x[0].classList.toggle('on',!!on);x[0].textContent=on?'1':'0'})}}
+    var dA=nb($('#adA'),$('#adAw'),function(){return A},function(v){A=v;aup()}),dB=nb($('#adB'),null,function(){return B},function(v){B=v;aup()});
+    var seen=false;
+    function aup(){
+      dA();dB();var c=0,ch=$('#chain');ch.textContent='';var boxes=[];
+      for(var i=0;i<4;i++){var x=(A>>i)&1,y=(B>>i)&1,s2=x^y^c,co=(x&y)|(c&(x^y));boxes[i]='<b>box '+(i+1)+'</b><br>'+x+' + '+y+(c?' + carry 1':'')+'<br>Sum '+s2+(co?', Carry 1':'');c=co}
+      for(var k=3;k>=0;k--){var d=el('div','lt');d.style.cssText='flex:1;min-width:120px;font-size:14px;line-height:1.5;padding:8px 10px';d.innerHTML=boxes[k];ch.appendChild(d)}
+      var res=A+B;$('#adR').textContent=res;$('#adBits').textContent=A+' + '+B+' = '+res+'   in bits: '+res.toString(2);
+      m(1,A===5&&B===2);if(A===15&&B===1)seen=true;m(2,seen);
+    }
+    aup();
+  })();
+
+  /* ---------- Lab 4: encryption ---------- */
+  (function(){
+    var m=missions('m8',['Lock your own message with a key that is not 0','Unlock it: tick the box and get your message back','Crack the spy message (find the key)','Press the computer button and see how fast it tries 256 keys']);
+    var key=0,unl=false;
+    var dk=bitRow($('#ekey'),$('#ekeyw'),function(){return key},function(v){key=v;eup()});
+    function eup(){
+      dk();var s=$('#etxt').value.toUpperCase().replace(/[^A-Z ]/g,''),t=$('#etbl');t.textContent='';var cs=[];
+      for(var i=0;i<s.length;i++){var c=s.charCodeAt(i),x=c^key;cs.push(x);var r=el('div','t');r.style.gridTemplateColumns='36px 1fr';r.appendChild(el('span','ch',s[i]===' '?'_':s[i]));
+        var d=el('div','dots');pad(c).split('').forEach(function(b){d.appendChild(el('b',b==='1'?'on':'',b))});
+        var arr=el('span','mono sub','  with the key  →  ');var d2=el('div','dots');pad(x).split('').forEach(function(b,k){var e=el('b',b==='1'?'on':'',b);if((key>>(7-k))&1)e.style.outline='2px solid var(--yellow)';d2.appendChild(e)});
+        var wrap=el('div');wrap.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap';wrap.appendChild(d);wrap.appendChild(arr);wrap.appendChild(d2);r.appendChild(wrap);t.appendChild(r)}
+      $('#eout').textContent=s.length?'Locked message as numbers: '+cs.join(' ')+'   (yellow outline = a bit the key flipped)':'';
+      var locked=(s.length>0&&key!==0);m(0,locked);
+      $('#eun').textContent=$('#eunlock').checked?cs.map(function(x){var y=x^key;return (y>=32&&y<127)?String.fromCharCode(y):'?'}).join(''):'';
+      if($('#eunlock').checked&&locked)unl=true;m(1,unl);
+    }
+    $('#etxt').addEventListener('input',eup);$('#eunlock').addEventListener('change',eup);eup();
+    var PLAIN='OPEN THE VAULT',SECRET=173,cip=PLAIN.split('').map(function(c){return c.charCodeAt(0)^SECRET});
+    $('#ecs').textContent='Locked: '+cip.join(' ');
+    var guess=0,tries={},cracked=false;
+    var dg=bitRow($('#ecrk'),null,function(){return guess},function(v){setG(v)});
+    function setG(v){guess=Math.max(0,Math.min(255,v));$('#eguess').value=guess;tries[guess]=1;gup()}
+    function gup(){
+      dg();$('#etries').textContent='Different keys tried: '+Object.keys(tries).length;
+      var p=cip.map(function(x){var y=x^guess;return (y>=32&&y<127)?String.fromCharCode(y):'·'}).join('');$('#ecp').textContent=p;
+      if(p===PLAIN&&!cracked){cracked=true;m(2,true)}}
+    $('#eguess').addEventListener('input',function(){setG(parseInt(this.value,10)||0)});
+    $('#eminus').addEventListener('click',function(){setG(guess-1)});$('#eplus').addEventListener('click',function(){setG(guess+1)});
+    $('#eauto').addEventListener('click',function(){var t0=performance.now(),found=-1;for(var k=0;k<256;k++){var ok=cip.every(function(x){var y=x^k;return (y>=65&&y<=90)||y===32});if(ok){found=k;break}}var ms=(performance.now()-t0).toFixed(2);
+      $('#eautomsg').textContent='The computer tried up to 256 keys in '+ms+' ms and found key '+found+'. That key is only 8 bits long.';m(3,true)});
+    gup();
+  })();
+
+  var m9=missions('m9',['Hover over a pixel and read its numbers','Pick a block and turn one color OFF','Scramble a block with XOR, then XOR again to bring it back']);
+  window.addEventListener('message',function(e){if(e.origin!==location.origin&&location.origin!=='null')return;var d=e.data;if(d&&d.binlab==='mission'&&d.i>=0&&d.i<3)m9(d.i,true)});
+
+  /* ---------- labs: big idea + prove it ---------- */
+  var LABS=[
+    {name:'Lab 1',sec:[0,2,4],icon:'<svg width="64" height="64" viewBox="0 0 64 64"><rect x="4" y="14" width="24" height="36" rx="8" fill="#0A0D0B" stroke="#76B900" stroke-width="3"/><text x="16" y="40" text-anchor="middle" font-family="monospace" font-weight="700" font-size="22" fill="#9AA79A">0</text><rect x="36" y="14" width="24" height="36" rx="8" fill="#76B900"/><text x="48" y="40" text-anchor="middle" font-family="monospace" font-weight="700" font-size="22" fill="#0E1210">1</text></svg>',
+      idea:'Everything in a computer is stored as 0s and 1s: numbers, letters, everything. With more switches, you can make more numbers.',where:'Every message you send is saved as patterns of bits.',
+      q:'How many different numbers can 3 switches show? (Try it: use only the 3 switches on the right and make every pattern from 000 up.)',ans:['8'],req:[['m0',0],['m0',4],['m2',0]],code:'LAB 1 · 8'},
+    {name:'Lab 2',sec:[1,3,9],icon:'<svg width="64" height="64" viewBox="0 0 64 64"><rect x="4" y="4" width="18" height="18" fill="#E5484D"/><rect x="23" y="4" width="18" height="18" fill="#76B900"/><rect x="42" y="4" width="18" height="18" fill="#6BB6FF"/><rect x="4" y="23" width="18" height="18" fill="#FFD166"/><rect x="23" y="23" width="18" height="18" fill="#EDF2EA"/><rect x="42" y="23" width="18" height="18" fill="#C86BFF"/><rect x="4" y="42" width="18" height="18" fill="#0A0D0B" stroke="#76B900"/><rect x="23" y="42" width="18" height="18" fill="#FF8A3D"/><rect x="42" y="42" width="18" height="18" fill="#3DDCC8"/></svg>',
+      idea:'A screen draws a picture from numbers. For every tiny dot (pixel) it stores three numbers: how much red, green and blue.',where:'A full HD screen has about 2 million pixels, redrawn 60 times every second.',
+      q:'A small picture is 10 pixels wide and 10 pixels tall. Each pixel needs 3 numbers (red, green and blue). How many numbers does the picture need in total?',ans:['300'],req:[['m3',0],['m3',1],['m9',0],['m9',2]],code:'LAB 2 · 300'},
+    {name:'Lab 3',sec:[5],icon:'<svg width="64" height="64" viewBox="0 0 64 64"><path d="M10 10 H34 A22 22 0 0 1 34 54 H10 Z" fill="#13230A" stroke="#76B900" stroke-width="3"/><path d="M0 22 H10 M0 42 H10 M56 32 H64" stroke="#76B900" stroke-width="3"/></svg>',
+      idea:'A gate is a small rule box. It looks at 0s and 1s and answers 0 or 1. AND, OR and NOT are three kinds. Put gates together and a computer can decide and add.',where:'Every time your computer compares or adds numbers, gates do it billions of times a second.',
+      q:'Use the OR table in the gate lab. Out of the four input cases (00, 01, 10, 11), how many make the OR lamp light?',ans:['3'],req:[['m5',0],['m5',1]],code:'LAB 3 · 3'},
+    {name:'Lab 4',sec:[7],icon:'<svg width="64" height="64" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#13230A" stroke="#76B900" stroke-width="3"/><path d="M32 16 V48 M16 32 H48" stroke="#FFD166" stroke-width="6"/></svg>',
+      idea:'A computer adds with gates: XOR gives the digit and AND gives the carry. Chain them in a row and you can add bigger numbers.',where:'Your game score, your calculator and every pixel on your screen start with adding.',
+      q:'Add these two 4-bit numbers. No carry is needed, just add each column: 1010 + 0101. Write the answer as 4 bits. (You can check it with the adder.)',ans:['1111'],req:[['m7',0],['m7',1]],code:'LAB 4 · 1111'},
+    {name:'Lab 5',sec:[6],icon:'<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#171D19" stroke="#76B900" stroke-width="4"/><circle cx="32" cy="32" r="10" fill="none" stroke="#FFD166" stroke-width="4"/><path d="M32 4 V14 M32 50 V60 M4 32 H14 M50 32 H60" stroke="#76B900" stroke-width="4"/></svg>',
+      idea:'The same bits can mean a number, a letter or a color. It depends on how we agree to read them. Use everything you learned to open the treasure chest.',where:'Pictures, music and text on a computer are all 0s and 1s, read in different ways.',
+      q:'The 8 bits 01000001 can be read as a number (65) or as a letter. Which letter is it in the letter table?',ans:['A'],req:'vault',code:'LAB 5 · A'}
+  ];
+  var wrapEl=document.querySelector('.wrap'),navEl=document.querySelector('nav'),banners=[],proves=[],proved=[false,false,false,false,false];
+  LABS.forEach(function(L,li){
+    var b=el('div','idea');b.innerHTML=L.icon;var tx=el('div','tx');tx.appendChild(el('p','label','Big idea · '+L.name));tx.appendChild(el('p','big',L.idea));var w=el('p','where');w.innerHTML='<b>Where you see it:</b> ';w.appendChild(document.createTextNode(L.where));tx.appendChild(w);b.appendChild(tx);
+    navEl.insertAdjacentElement('afterend',b);banners.push(b);
+    var p=el('div','prove');p.appendChild(el('p','label','Prove it to get your result code'));p.appendChild(el('p','q',L.q));
+    var row=el('div','rowline'),inp=el('input');inp.type='text';inp.placeholder='Your answer';inp.style.maxWidth='220px';inp.autocomplete='off';inp.setAttribute('aria-label','Answer for '+L.name);
+    function left(){if(L.req==='vault'){var fn=$('#mroot').lastElementChild;return (fn&&!fn.hidden)?[]:['open all three locks']}var out=[];L.req.forEach(function(r){var it=MS[r[0]]&&MS[r[0]][r[1]];if(it&&!it.classList.contains('done'))out.push(it.textContent)});return out}
+    var bt=el('button','btn','Check');bt.type='button';row.appendChild(inp);row.appendChild(bt);p.appendChild(row);var msg=el('p','note','');p.appendChild(msg);var dc=el('div','donecode');dc.hidden=true;p.appendChild(dc);
+    function chk(){var lf=left();if(lf.length){msg.textContent='Do the lab steps first. Still to do: '+lf.join(' | ');return}var v=inp.value.trim().toUpperCase();if(L.ans.indexOf(v)>=0){proved[li]=true;msg.textContent='Correct.';dc.hidden=false;dc.textContent='Result code: '+L.code;tabs[li].classList.add('proved')}else{msg.textContent='Not yet. Try the lab steps again, then answer.'}}
+    bt.addEventListener('click',chk);inp.addEventListener('keydown',function(e){if(e.key==='Enter')chk()});
+    wrapEl.appendChild(p);proves.push(p);
+  });
+  function showLab(n){
+    tabs.forEach(function(x,i){x.setAttribute('aria-selected',i===n?'true':'false')});
+    banners.forEach(function(x,i){x.hidden=(i!==n)});proves.forEach(function(x,i){x.hidden=(i!==n)});
+    for(var i=0;i<10;i++){$('#s'+i).hidden=(LABS[n].sec.indexOf(i)<0)}
+  }
+  showLab(0);
+
+})();
+</script>
+
+</body>
+</html>

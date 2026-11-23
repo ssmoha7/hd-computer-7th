@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel Playground</title>
+<style>
+:root{--bg:#0E1210;--panel:#171D19;--panel2:#1E2620;--line:#2D382F;--text:#EDF2EA;--mute:#9AA79A;--green:#76B900;--yellow:#FFD166;--red:#FF6B6B;--blue:#6BB6FF}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:10px 14px}
+header{margin-bottom:8px}
+h1{margin:0;font-size:26px}h1 span{color:var(--green)}
+.sub{color:var(--mute);margin:2px 0 0;font-size:15px}
+.embedded header{display:none}
+.embedded body{padding:6px 8px}
+.main{display:flex;gap:12px;align-items:flex-start}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.left{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px}
+.right{flex:0 0 350px;display:flex;flex-direction:column;gap:8px}
+.stage{position:relative;display:inline-block;line-height:0;cursor:crosshair;touch-action:none;border:3px solid var(--line);border-radius:6px;align-self:flex-start}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.hv{position:absolute;border:2px solid #fff;box-shadow:0 0 0 1px #000;pointer-events:none;display:none}
+.selbox{position:absolute;border:3px dashed var(--yellow);background:rgba(255,209,102,.15);pointer-events:none;display:none}
+.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);font-weight:700;margin:0 0 4px}
+.swatch{width:64px;height:64px;border-radius:12px;border:3px solid var(--line);flex:none}
+.insp{display:flex;gap:10px;align-items:center}
+.vals{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;display:flex;flex-direction:column;gap:1px;white-space:pre}
+.vals .r{color:var(--red)}.vals .g{color:var(--green)}.vals .b{color:var(--blue)}
+.dim{color:var(--mute);font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button,.btn{font:inherit;font-size:14px;font-weight:600;color:var(--text);background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:5px 9px;cursor:pointer}
+button:hover{border-color:var(--green)}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ops button{text-align:left}
+.bits{display:flex;gap:4px}
+.bit{width:34px;height:42px;border-radius:8px;background:#0A0D0B;border:3px solid #333;color:#9AA79A;font:700 18px ui-monospace,Menlo,Consolas,monospace;padding:0}
+.bit.on{background:var(--green);border-color:var(--green);color:#0E1210}
+.wts{display:flex;gap:4px}.wts span{width:34px;text-align:center;font:11px ui-monospace,Menlo,monospace;color:var(--mute)}
+.chans{display:flex;gap:12px;align-items:center}
+.chans label{display:flex;gap:5px;align-items:center;font-weight:700;cursor:pointer}
+.keyrow{display:flex;gap:10px;align-items:center;margin-top:2px}
+.big{font:700 24px ui-monospace,Menlo,Consolas,monospace;color:var(--yellow)}
+.ms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.ms li{display:flex;gap:8px;align-items:flex-start}
+.ms i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:2px}
+.ms li.done i{background:var(--green);border-color:var(--green)}
+.ms li.done span{color:var(--mute);text-decoration:line-through}
+input[type=file]{display:none}
+@media (max-width:900px){.main{flex-wrap:wrap}.right{flex:1 1 100%}}
+</style></head>
+<body><div class="wrap">
+<header>
+  <h1>Pixel <span>Playground</span></h1>
+  <p class="sub">A picture is a grid of pixels. Every pixel is three numbers: Red, Green, Blue. Hover to see them. Drag to pick a block, then change it.</p>
+</header>
+<div class="main">
+  <div class="left">
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div class="hv" id="hv"></div><div class="selbox" id="selbox"></div></div>
+    <p class="dim" id="seltxt"></p>
+    <div class="btns">
+      <button id="clearsel" type="button">Select the whole picture</button>
+      <button id="undo" type="button">Undo</button>
+      <button id="reset" type="button">Reset picture</button>
+      <label class="btn" for="file">Use my own picture</label><input type="file" id="file" accept="image/*">
+    </div>
+  </div>
+  <div class="right">
+    <div class="card">
+      <p class="label">The pixel under your mouse</p>
+      <div class="insp"><div class="swatch" id="sw"></div>
+        <div class="vals" id="vals"><span class="dim">Move the mouse over the picture.</span></div></div>
+    </div>
+    <div class="card">
+      <p class="label">1 · Colors to change, and the key</p>
+      <div class="chans">
+        <label style="color:var(--red)"><input type="checkbox" id="cr" checked> Red</label>
+        <label style="color:var(--green)"><input type="checkbox" id="cg" checked> Green</label>
+        <label style="color:var(--blue)"><input type="checkbox" id="cb" checked> Blue</label>
+      </div>
+      <div class="keyrow" style="margin-top:8px"><div><div class="bits" id="bits"></div><div class="wts" id="wts"></div></div><div class="big" id="keyd">0</div></div>
+      <div class="btns" style="margin-top:6px"><button type="button" data-k="0">0</button><button type="button" data-k="255">255</button><button type="button" data-k="170">10101010</button><button type="button" data-k="15">00001111</button></div>
+      <p class="label" style="margin-top:10px">2 · Tool</p>
+      <div class="ops" id="ops"></div>
+      <p class="dim" id="optip" style="margin:6px 0 0;min-height:36px"></p>
+    </div>
+    <div class="card">
+      <p class="label">Try these</p>
+      <ul class="ms" id="ms"></ul>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var embedded=(window.parent!==window);if(embedded)document.documentElement.classList.add('embedded'),document.body.classList.add('embedded');
+  var W=64,H=40,orig,cur,undo=[],scale=10,sel=null,key=0,hover=null,drag=null,prevXor=null;
+  var cv=$('#cv'),ctx=cv.getContext('2d');
+  function pad(v){var s=v.toString(2);return '00000000'.slice(s.length)+s}
+  function pad3(v){return ('   '+v).slice(-3)}
+
+  /* missions */
+  var MS=['Hover over a pixel and read its numbers','Pick a block and turn one color OFF','Scramble a block with XOR, then XOR again to bring it back'],mdone=[false,false,false];
+  var msEl=$('#ms');MS.forEach(function(t){var li=document.createElement('li');li.innerHTML='<i></i><span></span>';li.querySelector('span').textContent=t;msEl.appendChild(li)});
+  function mission(i){
+    if(mdone[i])return;mdone[i]=true;msEl.children[i].classList.add('done');
+    if(embedded){try{var to=(location.origin&&location.origin!=='null')?location.origin:'*';window.parent.postMessage({binlab:'mission',i:i},to)}catch(e){}}
+  }
+
+  /* default picture (drawn in code, 64 x 40 pixels) */
+  function makeDefault(){
+    var c=document.createElement('canvas');c.width=64;c.height=40;var g=c.getContext('2d');
+    var gr=g.createLinearGradient(0,0,0,28);gr.addColorStop(0,'#2a6fdb');gr.addColorStop(1,'#ffb347');g.fillStyle=gr;g.fillRect(0,0,64,30);
+    g.fillStyle='#fff3b0';g.beginPath();g.arc(46,17,6,0,7);g.fill();
+    g.fillStyle='#2e8b3d';g.beginPath();g.moveTo(0,29);g.quadraticCurveTo(16,15,32,25);g.quadraticCurveTo(48,31,64,21);g.lineTo(64,31);g.lineTo(0,31);g.fill();
+    g.fillStyle='#1b4fa0';g.fillRect(0,31,64,9);
+    g.fillStyle='#4f8fe0';for(var y=33;y<40;y+=3)for(var x=(y%2)*3;x<64;x+=8)g.fillRect(x,y,3,1);
+    g.fillStyle='#6b4423';g.fillRect(12,32,14,3);g.fillRect(14,35,10,1);
+    g.fillStyle='#3b2412';g.fillRect(18,22,1,10);
+    g.fillStyle='#f4f4f2';g.beginPath();g.moveTo(19,23);g.lineTo(19,31);g.lineTo(25,31);g.closePath();g.fill();
+    g.fillStyle='#e64040';g.fillRect(14,22,4,2);
+    return c;
+  }
+  function fit(){
+    var narrow=window.innerWidth<900;
+    var availW=narrow?window.innerWidth-30:window.innerWidth-350-12-34;
+    var hdr=embedded?0:70;
+    var availH=narrow?9999:window.innerHeight-hdr-110;
+    scale=Math.max(3,Math.floor(Math.min(availW/W,availH/H)));
+    cv.style.width=(W*scale)+'px';cv.style.height=(H*scale)+'px';
+    showSel();showHover();
+  }
+  function load(c){
+    W=c.width;H=c.height;
+    var id=c.getContext('2d').getImageData(0,0,W,H);
+    orig=new Uint8ClampedArray(id.data);cur=new Uint8ClampedArray(id.data);
+    undo=[];sel=null;hover=null;prevXor=null;
+    cv.width=W;cv.height=H;fit();draw();
+  }
+  function draw(){ctx.putImageData(new ImageData(new Uint8ClampedArray(cur),W,H),0,0)}
+  window.addEventListener('resize',fit);
+
+  /* hover + select */
+  var stage=$('#stage'),hv=$('#hv'),selbox=$('#selbox');
+  function pos(e){var r=cv.getBoundingClientRect();var x=Math.floor((e.clientX-r.left)/scale),y=Math.floor((e.clientY-r.top)/scale);return {x:Math.max(0,Math.min(W-1,x)),y:Math.max(0,Math.min(H-1,y))}}
+  stage.addEventListener('pointerdown',function(e){var p=pos(e);drag={x:p.x,y:p.y};sel={x:p.x,y:p.y,w:1,h:1};showSel();try{stage.setPointerCapture(e.pointerId)}catch(x){}});
+  stage.addEventListener('pointermove',function(e){var p=pos(e);hover=p;showHover();
+    if(drag){var x0=Math.min(drag.x,p.x),y0=Math.min(drag.y,p.y);sel={x:x0,y:y0,w:Math.abs(p.x-drag.x)+1,h:Math.abs(p.y-drag.y)+1};showSel()}});
+  stage.addEventListener('pointerup',function(){drag=null});
+  stage.addEventListener('pointerleave',function(){if(!drag){hover=null;showHover()}});
+  function showHover(){
+    var v=$('#vals'),sw=$('#sw');
+    if(!hover){hv.style.display='none';sw.style.background='#0A0D0B';v.innerHTML='<span class="dim">Move the mouse over the picture.</span>';return}
+    var i=(hover.y*W+hover.x)*4,r=cur[i],g=cur[i+1],b=cur[i+2];
+    hv.style.display='block';hv.style.left=(hover.x*scale)+'px';hv.style.top=(hover.y*scale)+'px';hv.style.width=scale+'px';hv.style.height=scale+'px';
+    sw.style.background='rgb('+r+','+g+','+b+')';
+    var changed=(r!==orig[i]||g!==orig[i+1]||b!==orig[i+2]);
+    v.innerHTML='<span class="dim">Column '+(hover.x+1)+', row '+(hover.y+1)+'</span>'
+      +'<span class="r">Red   '+pad3(r)+'  '+pad(r)+'</span>'
+      +'<span class="g">Green '+pad3(g)+'  '+pad(g)+'</span>'
+      +'<span class="b">Blue  '+pad3(b)+'  '+pad(b)+'</span>'
+      +(changed?'<span class="dim">Before: '+orig[i]+', '+orig[i+1]+', '+orig[i+2]+'</span>':'');
+    mission(0);
+  }
+  function showSel(){
+    var t=$('#seltxt');
+    if(!sel){selbox.style.display='none';t.textContent='No block picked: tools change the whole picture. Drag on the picture to pick a block.';return}
+    selbox.style.display='block';selbox.style.left=(sel.x*scale)+'px';selbox.style.top=(sel.y*scale)+'px';selbox.style.width=(sel.w*scale)+'px';selbox.style.height=(sel.h*scale)+'px';
+    t.textContent='Block picked: '+sel.w+' by '+sel.h+' pixels. Tools change only this block.';
+  }
+  $('#clearsel').addEventListener('click',function(){sel=null;showSel()});
+
+  /* key switches */
+  var bitsEl=$('#bits'),wts=$('#wts'),bbtn=[],WEIGHTS=[128,64,32,16,8,4,2,1];
+  WEIGHTS.forEach(function(w){var b=document.createElement('button');b.type='button';b.className='bit';b.setAttribute('aria-label','Key bit '+w);b.addEventListener('click',function(){key^=w;drawKey()});bitsEl.appendChild(b);bbtn.push(b);var s=document.createElement('span');s.textContent=w;wts.appendChild(s)});
+  function drawKey(){bbtn.forEach(function(b,i){var on=(key&WEIGHTS[i])>0;b.classList.toggle('on',on);b.textContent=on?'1':'0'});$('#keyd').textContent=key}
+  document.querySelectorAll('[data-k]').forEach(function(b){b.addEventListener('click',function(){key=+b.dataset.k;drawKey()})});
+  drawKey();
+
+  /* tools */
+  var OPS=[
+    {n:'Turn OFF (AND 0)',id:'off',tip:'AND with 0 turns every switch OFF. The color becomes 0.',f:function(v){return v&0}},
+    {n:'AND with key',tip:'AND keeps a switch only if the key switch is also ON.',f:function(v){return v&key}},
+    {n:'OR with key',tip:'OR turns a switch ON if either the pixel or the key has it ON.',f:function(v){return v|key}},
+    {n:'XOR with key',id:'xor',tip:'XOR flips the switches where the key is 1. Do it twice with the same key and you get the picture back.',f:function(v){return v^key}},
+    {n:'Invert (XOR 255)',tip:'XOR with 255 flips every switch: a negative of the picture.',f:function(v){return v^255}},
+    {n:'Add key (+)',tip:'Adds the key number to the color. Bigger numbers are brighter. It stops at 255.',f:function(v){return Math.min(255,v+key)}},
+    {n:'Grey',tip:'Makes red, green and blue equal, so the color turns grey.',grey:true}
+  ];
+  var opsEl=$('#ops');
+  OPS.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o.n;
+    b.addEventListener('click',function(){run(o)});b.addEventListener('mouseenter',function(){$('#optip').textContent=o.tip});opsEl.appendChild(b)});
+  function same(a,b){for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true}
+  function run(o){
+    var before=new Uint8ClampedArray(cur);undo.push(before);if(undo.length>30)undo.shift();
+    var R=sel||{x:0,y:0,w:W,h:H},use=[$('#cr').checked,$('#cg').checked,$('#cb').checked];
+    for(var y=R.y;y<R.y+R.h;y++)for(var x=R.x;x<R.x+R.w;x++){
+      var i=(y*W+x)*4;
+      if(o.grey){var a=Math.round((cur[i]+cur[i+1]+cur[i+2])/3);cur[i]=cur[i+1]=cur[i+2]=a}
+      else for(var c=0;c<3;c++)if(use[c])cur[i+c]=o.f(cur[i+c]);
+    }
+    if(o.id==='off'&&sel&&!same(before,cur))mission(1);
+    if(o.id==='xor'&&key!==0){
+      var sig=JSON.stringify(R)+'|'+key+'|'+use.join();
+      if(prevXor&&prevXor.sig===sig&&same(prevXor.before,cur))mission(2);
+      prevXor={sig:sig,before:before};
+    }else if(o.id!=='xor'){prevXor=null}
+    $('#optip').textContent=o.tip;draw();showHover();
+  }
+  $('#undo').addEventListener('click',function(){if(undo.length){cur=undo.pop();prevXor=null;draw();showHover()}});
+  $('#reset').addEventListener('click',function(){cur=new Uint8ClampedArray(orig);undo=[];prevXor=null;draw();showHover()});
+
+  /* own picture */
+  $('#file').addEventListener('change',function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var img=new Image(),url=URL.createObjectURL(f);
+    img.onload=function(){var k=Math.min(64/img.width,48/img.height,1);var w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
+      var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);load(c)};
+    img.src=url;
+  });
+  load(makeDefault());
+})();
+</script></body></html>

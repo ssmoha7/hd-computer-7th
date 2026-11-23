@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Class 2: How Computers Count</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Nunito+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+section {
+  padding: 128px;
+  box-sizing: border-box;
+  font-family: 'Nunito Sans', Arial, sans-serif;
+  font-size: 36px;
+  line-height: 1.35;
+}
+h1, h2, h3 {
+  font-family: 'Fredoka', 'Trebuchet MS', sans-serif;
+  margin: 0;
+}
+h1 { font-size: 128px; font-weight: 700; line-height: 1.05; }
+h2 { font-size: 72px; font-weight: 600; line-height: 1.1; }
+h3 { font-size: 44px; font-weight: 600; line-height: 1.15; }
+p { margin: 0; }
+
+.light { background: #F4F4F2; color: #111111; }
+.dark { background: #111111; color: #F4F4F2; }
+.accent { background: #76B900; color: #111111; }
+
+.col { display: flex; flex-direction: column; gap: 40px; }
+.center { display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+.row { display: flex; gap: 32px; }
+.mid { align-items: center; }
+
+.eyebrow { font-size: 28px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #4D7A00; }
+.dark .eyebrow { color: #76B900; }
+.accent .eyebrow { color: #111111; }
+
+.lead { font-size: 44px; line-height: 1.3; }
+
+.card { flex: 1; background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; border: 4px solid #111111; }
+.dark .card { background: #F4F4F2; color: #111111; border: 4px solid #76B900; }
+.accent .card { background: #F4F4F2; }
+
+.label { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 40px; font-weight: 600; line-height: 1.1; }
+
+.pill { align-self: flex-start; font-size: 28px; font-weight: 700; padding: 12px 28px; border-radius: 999px; background: #111111; color: #76B900; }
+.dark .pill { background: #76B900; color: #111111; }
+.accent .pill { background: #111111; color: #76B900; }
+
+.fragment { opacity: 0; transition: opacity 0.3s; }
+.fragment.visible { opacity: 1; }
+
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+.node { background: #1E1E1E; border: 3px solid #76B900; border-radius: 16px; padding: 18px 24px; color: #F4F4F2; text-align: center; display: flex; flex-direction: column; gap: 6px; width: 100%; box-sizing: border-box; }
+.node.hot { background: #76B900; color: #111111; }
+.node .t { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 44px; font-weight: 600; line-height: 1.1; }
+.node .s { font-size: 28px; line-height: 1.25; color: #C9CED8; }
+.node.hot .s { color: #111111; }
+.hd { font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #76B900; }
+
+@keyframes pop { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.pop { animation: pop 0.5s ease-out both; }
+.ill { background: #1A1A1A; border: 4px solid #333333; border-radius: 24px; padding: 14px 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; box-sizing: border-box; }
+.ill.hot { border-color: #76B900; }
+.ill .t { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 40px; font-weight: 600; line-height: 1.1; color: #F4F4F2; }
+.ill .s { font-size: 24px; line-height: 1.2; color: #C9CED8; text-align: center; }
+
+.bit { width: 96px; height: 120px; border-radius: 18px; background: #0A0D0B; border: 4px solid #333333; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', 'Courier New', monospace; font-weight: 700; font-size: 56px; color: #9AA79A; box-sizing: border-box; }
+.bit.on { background: #76B900; border-color: #76B900; color: #111111; }
+.wt { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 28px; color: #C9CED8; text-align: center; width: 96px; }
+.big { font-family: 'JetBrains Mono', 'Courier New', monospace; font-weight: 700; font-size: 120px; color: #FFD166; line-height: 1; }
+.q { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 64px; font-weight: 600; line-height: 1.15; }
+.ans { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 56px; font-weight: 600; color: #76B900; }
+.step { width: 72px; height: 72px; border-radius: 50%; background: #76B900; color: #111111; display: flex; align-items: center; justify-content: center; font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 40px; font-weight: 700; flex: none; }
+.code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 40px; font-weight: 700; color: #FFD166; }
+.fig { position: relative; margin: 0 auto; }
+.fig svg { display: block; }
+.lb { position: absolute; font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 30px; font-weight: 600; color: #F4F4F2; white-space: nowrap; line-height: 1.1; text-align: center; }
+.lb.g { color: #76B900; }
+.lb.y { color: #FFD166; }
+.lb.d { color: #9AA79A; }
+.panel { background: #1A1A1A; border: 4px solid #333333; border-radius: 24px; padding: 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box; width: 100%; }
+.panel.hot { border-color: #76B900; }
+.panel .t { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 40px; font-weight: 600; color: #F4F4F2; }
+.panel .s { font-size: 28px; color: #C9CED8; text-align: center; line-height: 1.25; }
+.sm .bit { width: 80px; height: 100px; font-size: 48px; }
+.accent .big { color: #111111; }
+.accent .bit.on { background: #111111; border-color: #111111; color: #76B900; }
+.accent .bit { border-color: #111111; }
+.accent .lb, .accent .lb.y, .accent .lb.g, .accent .lb.d { color: #111111; }
+
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+#stage section{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none}
+#stage section.on{display:flex}
+#stage section.col.on,#stage section.center.on{display:flex}
+#nav{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#9AA79A;font:14px system-ui,sans-serif;z-index:5}
+#nav button{background:#1E1E1E;color:#F4F4F2;border:1px solid #333;border-radius:8px;padding:6px 14px;margin:0 6px;font-size:14px;cursor:pointer}
+</style></head><body>
+<div id="stage">
+<section id="cover" class="dark center" data-transition="fade">
+<p class="eyebrow">Class 2</p>
+<h1>How computers count</h1>
+<div class="row" style="gap:20px">
+<div class="bit on">1</div><div class="bit">0</div><div class="bit on">1</div><div class="bit on">1</div><div class="bit">0</div><div class="bit">0</div><div class="bit on">1</div><div class="bit">0</div>
+</div>
+<p class="lead" style="color:#C9CED8">Today: how a computer reads your keyboard, then we build with 0 and 1: letters, pictures, gates and adding.</p>
+
+</section>
+
+<section id="rec-parts" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">REVIEW · Last class (2 minutes)</p><h2>A computer in one picture</h2></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px">
+<div class="node pop"><p class="t">Input</p><p class="s">Keyboard, mouse, camera</p></div>
+<div class="node hot pop" style="animation-delay:.1s"><p class="t">CPU</p><p class="s">Follows the instructions</p></div>
+<div class="node pop" style="animation-delay:.2s"><p class="t">Output</p><p class="s">Screen, speakers</p></div>
+<div class="node pop" style="animation-delay:.3s"><p class="t">RAM</p><p class="s">Holds what you use right now</p></div>
+<div class="node pop" style="animation-delay:.4s"><p class="t">Storage</p><p class="s">Keeps files when the power is off</p></div>
+<div class="node pop" style="animation-delay:.5s"><p class="t">GPU</p><p class="s">Draws pictures with thousands of helpers</p></div>
+</div>
+<p class="lead" style="color:#C9CED8">Input in, instructions run, output out.</p>
+
+</section>
+
+<section id="rec-mem" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">REVIEW · Last class (2 minutes)</p><h2>Memory: fast and small, or big and slow</h2></div>
+<div class="col" style="gap:28px">
+<div class="row mid" style="gap:28px"><p class="label" style="width:260px;flex:none">Cache</p><div style="width:140px;height:64px;border-radius:12px;background:#76B900"></div><p style="font-size:32px;color:#C9CED8">Tiny. Fastest. Inside the CPU.</p></div>
+<div class="row mid" style="gap:28px"><p class="label" style="width:260px;flex:none">RAM</p><div style="width:520px;height:64px;border-radius:12px;background:#A9D65C"></div><p style="font-size:32px;color:#C9CED8">Gigabytes. Fast. Forgets at power off.</p></div>
+<div class="row mid" style="gap:28px"><p class="label" style="width:260px;flex:none">Storage</p><div style="width:1000px;height:64px;border-radius:12px;background:#8A8F98"></div><p style="font-size:32px;color:#C9CED8">Terabytes. Slower. Keeps files.</p></div>
+</div>
+<p class="lead">Bigger means slower. Computers use all three, in layers.</p>
+
+</section>
+
+<section id="plan" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">Today</p><h2>One hour, three parts and a finale</h2></div>
+<div class="row" style="gap:8px;align-items:flex-start"><div style="flex:3 1 0;min-width:0"><div style="background:#333333;color:#F4F4F2;border-radius:12px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.1;padding:2px">Start</div><p class="lb d" style="position:static;font-size:24px;margin-top:10px;text-align:left">0:00</p></div><div style="flex:8 1 0;min-width:0"><div style="background:#333333;color:#F4F4F2;border-radius:12px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.1;padding:2px">Binary</div><p class="lb d" style="position:static;font-size:24px;margin-top:10px;text-align:left">0:03</p></div><div style="flex:6 1 0;min-width:0"><div style="background:#76B900;color:#111111;border-radius:12px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.1;padding:2px">Lab 1</div><p class="lb d" style="position:static;font-size:24px;margin-top:10px;text-align:left">0:11</p></div><div style="flex:8 1 0;min-width:0"><div style="background:#76B900;color:#111111;border-radius:12px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.1;padding:2px">Lab 2</div><p class="lb d" style="position:static;font-size:24px;margin-top:10px;text-align:left">0:17</p></div><div style="flex:5 1 0;min-width:0"><div style="background:#333333;color:#F4F4F2;border-radius:12px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.1;padding:2px">Gates</div><p class="lb d" style="position:static;font-size:24px;margin-top:10px;text-align:left">0:25</p></div><div style="flex:6 1 0;min-width:0"><div style="background:#76B900;color:#111111;border-radius:12px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.1;padding:2px">Lab 3</div><p class="lb d" style="position:static;font-size:24px;margin-top:10px;text-align:left">0:30</p></div><div style="flex:3 1 0;min-width:0"><div style="background:#333333;color:#F4F4F2;border-radius:12px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.1;padding:2px">Add</div><p class="lb d" style="position:static;font-size:24px;margin-top:10px;text-align:left">0:36</p></div><div style="flex:6 1 0;min-width:0"><div style="background:#76B900;color:#111111;border-radius:12px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.1;padding:2px">Lab 4</div><p class="lb d" style="position:static;font-size:24px;margin-top:10px;text-align:left">0:39</p></div><div style="flex:4 1 0;min-width:0"><div style="background:#333333;color:#F4F4F2;border-radius:12px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.1;padding:2px">Build</div><p class="lb d" style="position:static;font-size:24px;margin-top:10px;text-align:left">0:45</p></div><div style="flex:9 1 0;min-width:0"><div style="background:#76B900;color:#111111;border-radius:12px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.1;padding:2px">Lab 5</div><p class="lb d" style="position:static;font-size:24px;margin-top:10px;text-align:left">0:49</p></div><div style="flex:4 1 0;min-width:0"><div style="background:#333333;color:#F4F4F2;border-radius:12px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.1;padding:2px">Wrap</div><p class="lb d" style="position:static;font-size:24px;margin-top:10px;text-align:left">0:56</p></div></div>
+<div class="row" style="gap:16px"><div class="node" style="text-align:left"><p class="t" style="font-size:34px">1 · Binary</p><p class="s">What it is, how to read it</p></div><div class="node" style="text-align:left"><p class="t" style="font-size:34px">2 · Understand it</p><p class="s">Letters, pixels, colors</p></div><div class="node" style="text-align:left"><p class="t" style="font-size:34px">3 · Build with it</p><p class="s">Gates, adders, a computer</p></div><div class="node hot" style="text-align:left"><p class="t" style="font-size:34px">Finale</p><p class="s">The vault uses it all</p></div></div>
+<p class="pill">Dark = listen. Green = your turn on the computer.</p>
+
+</section>
+
+<section id="lang" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">PART 1 · Binary</p><h2>You speak human. A computer speaks 0 and 1.</h2></div>
+<div class="row mid" style="gap:24px">
+<div class="panel" style="width:700px;flex:none;gap:22px;padding:28px 20px"><p class="t">Human language</p><div class="row" style="gap:12px"><div style="width:100px;height:100px;border-radius:18px;background:#F4F4F2;color:#111111;border-bottom:8px solid #9AA79A;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:56px;box-sizing:border-box">A</div><div style="width:100px;height:100px;border-radius:18px;background:#F4F4F2;color:#111111;border-bottom:8px solid #9AA79A;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:56px;box-sizing:border-box">7</div><div style="width:100px;height:100px;border-radius:18px;background:#F4F4F2;color:#111111;border-bottom:8px solid #9AA79A;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:56px;box-sizing:border-box">?</div><div style="width:100px;height:100px;border-radius:18px;background:#F4F4F2;color:#111111;border-bottom:8px solid #9AA79A;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:56px;box-sizing:border-box">&quot;</div><div style="width:100px;height:100px;border-radius:18px;background:#F4F4F2;color:#111111;border-bottom:8px solid #9AA79A;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:56px;box-sizing:border-box">!</div></div><p class="s">Letters, numbers, symbols</p></div>
+<p class="big" style="font-size:100px">→</p>
+<div class="panel hot" style="width:700px;flex:none;gap:22px;padding:28px 20px"><p class="t" style="color:#76B900">Computer language</p><div class="row" style="gap:8px"><div class="bit" style="width:64px;height:84px;font-size:40px">0</div><div class="bit on" style="width:64px;height:84px;font-size:40px">1</div><div class="bit" style="width:64px;height:84px;font-size:40px">0</div><div class="bit" style="width:64px;height:84px;font-size:40px">0</div><div class="bit" style="width:64px;height:84px;font-size:40px">0</div><div class="bit" style="width:64px;height:84px;font-size:40px">0</div><div class="bit" style="width:64px;height:84px;font-size:40px">0</div><div class="bit on" style="width:64px;height:84px;font-size:40px">1</div></div><p class="s">Only two symbols: 0 and 1</p></div>
+</div>
+<p class="lead">Everything you type gets translated into 0s and 1s. Let us see how.</p>
+
+</section>
+
+<section id="key-bits" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">PART 1 · Binary</p><h2>You press a key. The computer gets switches.</h2></div>
+<div class="row mid" style="gap:24px;justify-content:center">
+<div class="col mid" style="gap:10px;align-items:center"><div style="width:200px;height:200px;border-radius:18px;background:#F4F4F2;color:#111111;border-bottom:8px solid #9AA79A;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:110px;box-sizing:border-box">A</div><p class="lb d" style="position:static;font-size:28px">the key</p></div>
+<p class="big" style="font-size:80px">→</p>
+<div class="col" style="gap:10px;align-items:center"><p class="big" style="font-size:110px">65</p><p class="lb d" style="position:static;font-size:28px">its number</p></div>
+<p class="big" style="font-size:80px">→</p>
+<div class="col" style="gap:10px;align-items:center"><div class="row" style="gap:12px"><div class="bit">0</div><div class="bit on">1</div><div class="bit">0</div><div class="bit">0</div><div class="bit">0</div><div class="bit">0</div><div class="bit">0</div><div class="bit on">1</div></div><p class="lb d" style="position:static;font-size:28px">8 switches (bits)</p></div>
+</div>
+<p class="pill">Shout a letter! I will show you its switches.</p>
+<p class="lead" style="color:#C9CED8">Every letter, number, symbol and even quotation marks has its own pattern.</p>
+
+</section>
+
+<section id="hook" class="accent center" data-transition="fade">
+<p class="eyebrow">PART 1 · Binary</p>
+<h1>A computer knows two things</h1>
+<div class="row mid" style="gap:80px;justify-content:center">
+<div class="col" style="align-items:center;gap:12px"><svg width="200" height="240" viewBox="0 0 200 240"><circle cx="100" cy="90" r="70" fill="#FFD166" stroke="#111111" stroke-width="6"/><rect x="70" y="150" width="60" height="50" rx="8" fill="#111111"/><rect x="80" y="205" width="40" height="16" rx="6" fill="#111111"/><g stroke="#FFD166" stroke-width="8"><path d="M100 0 V -10 M10 90 H-6 M190 90 H206"/></g></svg><div style="background:#111111;color:#76B900;border-radius:24px;padding:12px 40px;font-family:'JetBrains Mono','Courier New',monospace;font-weight:700;font-size:84px">1 = ON</div></div>
+<div class="col" style="align-items:center;gap:12px"><svg width="200" height="240" viewBox="0 0 200 240"><circle cx="100" cy="90" r="70" fill="#CFE69A" stroke="#111111" stroke-width="6"/><rect x="70" y="150" width="60" height="50" rx="8" fill="#111111"/><rect x="80" y="205" width="40" height="16" rx="6" fill="#111111"/></svg><div style="background:#111111;color:#C9CED8;border-radius:24px;padding:12px 40px;font-family:'JetBrains Mono','Courier New',monospace;font-weight:700;font-size:84px">0 = OFF</div></div>
+</div>
+<p class="lead">Every picture, song, game and message is built from these two.</p>
+
+</section>
+
+<section id="dec-bin" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">PART 1 · Binary</p><h2>Two ways to count</h2></div>
+<div class="row" style="gap:28px">
+<div class="node" style="text-align:left"><p class="t">Decimal</p><p class="s">10 digits: 0 to 9. Each place is worth 10 times more.</p>
+<div class="row mid" style="gap:16px;margin-top:8px"><p class="wt" style="width:120px">100</p><p class="wt" style="width:120px">10</p><p class="wt" style="width:120px">1</p></div>
+<div class="row mid" style="gap:16px"><p class="code" style="width:120px;text-align:center">2</p><p class="code" style="width:120px;text-align:center">5</p><p class="code" style="width:120px;text-align:center">3</p></div>
+<p class="s" style="color:#F4F4F2">200 + 50 + 3 = 253</p></div>
+<div class="node hot" style="text-align:left"><p class="t">Binary</p><p class="s">2 digits: 0 and 1. Each place is worth 2 times more.</p>
+<div class="row mid" style="gap:16px;margin-top:8px"><p class="wt" style="width:96px;color:#111111">8</p><p class="wt" style="width:96px;color:#111111">4</p><p class="wt" style="width:96px;color:#111111">2</p><p class="wt" style="width:96px;color:#111111">1</p></div>
+<div class="row mid" style="gap:16px"><p class="code" style="width:96px;text-align:center;color:#111111">1</p><p class="code" style="width:96px;text-align:center;color:#111111">1</p><p class="code" style="width:96px;text-align:center;color:#111111">0</p><p class="code" style="width:96px;text-align:center;color:#111111">1</p></div>
+<p class="s">8 + 4 + 0 + 1 = 13</p></div>
+</div>
+<div class="row mid" style="gap:12px">
+<p class="hd" style="width:150px;flex:none">Count</p>
+<p class="mono" style="font-size:32px;color:#C9CED8;width:100%">0=000  1=001  2=010  3=011  4=100  5=101  6=110  7=111</p>
+</div>
+
+</section>
+
+<section id="read-bits" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">PART 1 · Binary</p><h2>How to read the switches</h2></div>
+<div class="col" style="gap:8px;align-items:flex-start">
+<div class="row" style="gap:14px"><p class="wt">128</p><p class="wt">64</p><p class="wt">32</p><p class="wt">16</p><p class="wt">8</p><p class="wt">4</p><p class="wt">2</p><p class="wt">1</p></div>
+<div class="row" style="gap:14px"><div class="bit">0</div><div class="bit">0</div><div class="bit">0</div><div class="bit">0</div><div class="bit">0</div><div class="bit on">1</div><div class="bit">0</div><div class="bit on">1</div></div>
+</div>
+<p class="lead">A lit switch adds its weight. A dark switch adds nothing.</p>
+<div class="row mid" style="gap:24px"><p class="big" style="font-size:88px">4 + 1 = 5</p><p class="lead" style="color:#C9CED8">So these switches show 5.</p></div>
+
+</section>
+
+<section id="labs12" class="accent center" data-transition="fade">
+<p class="eyebrow">LABS 1 AND 2 · YOUR TURN</p>
+<h1>Open the Binary Lab</h1>
+<p class="pill" style="font-size:44px">ssmoha7.github.io/hd-computer-7th/class-2</p>
+<div class="col" style="gap:14px">
+<p class="lead" style="font-size:52px"><b>Lab 1:</b> Flip switches to make numbers and letters.</p>
+<p class="lead" style="font-size:52px"><b>Lab 2:</b> Paint pixels, then mix colors.</p>
+</div>
+<p class="lead">Every lab gives a code. First team to shout it gets the points.</p>
+
+</section>
+
+<section id="gate-intro" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">PART 3 · Build with binary</p><h2>Computers decide with rules</h2></div>
+<p class="lead" style="font-size:40px">Yes is 1. No is 0. Here are three everyday rules, and the rule boxes that follow them.</p>
+<div class="row" style="gap:24px;align-items:stretch">
+<div class="panel" style="gap:10px"><p class="t" style="font-size:56px">AND</p><div class="fig" style="width:440px;height:200px"><svg width="440" height="200" viewBox="0 0 440 200"><path d="M30 60 H140" stroke="#76B900" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M30 140 H140" stroke="#76B900" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M140 30 H210 A70 70 0 0 1 210 170 H140 Z" fill="#1E1E1E" stroke="#76B900" stroke-width="6"/><path d="M280 100 H400" stroke="#76B900" stroke-width="8" fill="none" stroke-linecap="round"/></svg><div class="lb g" style="left:0px;top:43px;font-size:36px">1</div><div class="lb g" style="left:0px;top:123px;font-size:36px">1</div><div class="lb g" style="left:408px;top:83px;font-size:36px">1</div></div><p class="s" style="font-size:30px">Play if homework <b>AND</b> chores are done.</p><p class="code" style="font-size:32px">1 and 1 gives 1</p></div>
+<div class="panel" style="gap:10px"><p class="t" style="font-size:56px">OR</p><div class="fig" style="width:440px;height:200px"><svg width="440" height="200" viewBox="0 0 440 200"><path d="M30 60 H146" stroke="#76B900" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M30 140 H146" stroke="#555555" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M130 30 Q200 30 285 100 Q200 170 130 170 Q172 100 130 30 Z" fill="#1E1E1E" stroke="#76B900" stroke-width="6"/><path d="M285 100 H400" stroke="#76B900" stroke-width="8" fill="none" stroke-linecap="round"/></svg><div class="lb g" style="left:0px;top:43px;font-size:36px">1</div><div class="lb d" style="left:0px;top:123px;font-size:36px">0</div><div class="lb g" style="left:408px;top:83px;font-size:36px">1</div></div><p class="s" style="font-size:30px">Get in with a ticket <b>OR</b> a pass.</p><p class="code" style="font-size:32px">1 or 0 gives 1</p></div>
+<div class="panel" style="gap:10px"><p class="t" style="font-size:56px">NOT</p><div class="fig" style="width:440px;height:200px"><svg width="440" height="200" viewBox="0 0 440 200"><path d="M30 100 H140" stroke="#555555" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M140 40 L140 160 L268 100 Z" fill="#1E1E1E" stroke="#76B900" stroke-width="6"/><circle cx="282" cy="100" r="14" fill="#1E1E1E" stroke="#76B900" stroke-width="6"/><path d="M296 100 H400" stroke="#76B900" stroke-width="8" fill="none" stroke-linecap="round"/></svg><div class="lb d" style="left:0px;top:83px;font-size:36px">0</div><div class="lb g" style="left:408px;top:83px;font-size:36px">1</div></div><p class="s" style="font-size:30px"><b>NOT</b> raining? Go outside.</p><p class="code" style="font-size:32px">not 0 gives 1</p></div>
+</div>
+<p class="pill">A tiny rule box like this is called a gate.</p>
+
+</section>
+
+<section id="gate-sw" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">PART 3 · Build with binary</p><h2>AND and OR with switches and a lamp</h2></div>
+<div class="row" style="gap:28px">
+<div class="panel">
+<p class="t">AND: both must be ON</p>
+<div class="fig" style="width:800px;height:300px;zoom:.9">
+<svg width="800" height="300" viewBox="0 0 800 300">
+<path d="M40 150 L200 150 M300 150 L400 150 M500 150 L580 150" stroke="#76B900" stroke-width="10" fill="none"/>
+<path d="M200 150 L300 150" stroke="#FFD166" stroke-width="10"/>
+<path d="M400 150 L490 100" stroke="#FFD166" stroke-width="10"/>
+<path d="M500 150 L580 150" stroke="#555555" stroke-width="10"/>
+<circle cx="200" cy="150" r="12" fill="#C9CED8"/><circle cx="300" cy="150" r="12" fill="#C9CED8"/><circle cx="400" cy="150" r="12" fill="#C9CED8"/><circle cx="500" cy="150" r="12" fill="#C9CED8"/>
+<circle cx="660" cy="150" r="60" fill="#2A2A2A" stroke="#555555" stroke-width="6"/>
+<path d="M635 180 L660 130 L685 180" stroke="#555555" stroke-width="6" fill="none"/>
+</svg>
+<div class="lb g" style="left:225px;top:180px">A = 1</div>
+<div class="lb d" style="left:425px;top:180px">B = 0</div>
+<div class="lb d" style="left:625px;top:225px">lamp OFF</div>
+<div class="lb d" style="left:10px;top:180px;font-size:26px">power</div>
+</div>
+<p class="s">One switch is open, so electricity cannot get through.</p>
+</div>
+<div class="panel hot">
+<p class="t" style="color:#76B900">OR: one is enough</p>
+<div class="fig" style="width:800px;height:300px;zoom:.9">
+<svg width="800" height="300" viewBox="0 0 800 300">
+<path d="M40 150 L100 150 L100 70 L200 70 M100 150 L100 230 L200 230" stroke="#76B900" stroke-width="10" fill="none"/>
+<path d="M200 70 L300 70" stroke="#FFD166" stroke-width="10"/>
+<path d="M200 230 L290 180" stroke="#FFD166" stroke-width="10"/>
+<path d="M300 70 L520 70 L520 150 L600 150" stroke="#76B900" stroke-width="10" fill="none"/>
+<path d="M300 230 L520 230 L520 150" stroke="#555555" stroke-width="10" fill="none"/>
+<circle cx="200" cy="70" r="12" fill="#C9CED8"/><circle cx="300" cy="70" r="12" fill="#C9CED8"/><circle cx="200" cy="230" r="12" fill="#C9CED8"/><circle cx="300" cy="230" r="12" fill="#C9CED8"/>
+<circle cx="680" cy="150" r="60" fill="#FFD166" stroke="#FFFFFF" stroke-width="6"/>
+<path d="M655 180 L680 130 L705 180" stroke="#111111" stroke-width="6" fill="none"/>
+</svg>
+<div class="lb g" style="left:215px;top:20px;font-size:26px">A = 1</div>
+<div class="lb d" style="left:215px;top:250px;font-size:26px">B = 0</div>
+<div class="lb y" style="left:640px;top:225px">lamp ON</div>
+<div class="lb d" style="left:10px;top:180px;font-size:26px">power</div>
+</div>
+<p class="s">Electricity takes the top road. Only one road needs to be open.</p>
+</div>
+</div>
+
+</section>
+
+<section id="gate" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">PART 3 · Build with binary</p><h2>The rule boxes</h2></div>
+<p class="lead">A gate looks at 0s and 1s and answers with a 0 or a 1. Here are all four.</p>
+<div class="row" style="gap:24px">
+<div class="panel"><p class="t">AND</p><p class="s">both 1 gives 1</p>
+<p class="code" style="font-size:34px;line-height:1.4">0 0 gives 0<br>0 1 gives 0<br>1 0 gives 0<br>1 1 gives 1</p></div>
+<div class="panel"><p class="t">OR</p><p class="s">any 1 gives 1</p>
+<p class="code" style="font-size:34px;line-height:1.4">0 0 gives 0<br>0 1 gives 1<br>1 0 gives 1<br>1 1 gives 1</p></div>
+<div class="panel"><p class="t">NOT</p><p class="s">flips it</p>
+<p class="code" style="font-size:34px;line-height:1.4">0 gives 1<br>1 gives 0</p></div>
+<div class="panel hot"><p class="t" style="color:#76B900">XOR</p><p class="s">different gives 1</p>
+<p class="code" style="font-size:34px;line-height:1.4">0 0 gives 0<br>0 1 gives 1<br>1 0 gives 1<br>1 1 gives 0</p></div>
+</div>
+<div class="row mid" style="gap:20px">
+<p class="pill">A NOT gate needs just 2 transistors</p><p class="pill">One chip holds billions of gates</p>
+</div>
+
+</section>
+
+<section id="lab3" class="accent center" data-transition="fade">
+<p class="eyebrow">LAB 3 of 5 · YOUR TURN</p>
+<h1 style="font-size:104px">Lab 3: Gates</h1>
+<p class="lead" style="font-size:56px">Try the rule boxes: AND, OR and NOT.</p>
+<p class="pill" style="font-size:36px">Open Binary Lab, Lab 3</p>
+
+</section>
+
+<section id="add-draw" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">PART 3 · Build with binary</p><h2>Gates can add: 1 + 1 = 10</h2></div>
+<div class="fig" style="width:1500px;height:470px">
+<svg width="1500" height="470" viewBox="0 0 1500 470">
+<path d="M150 130 L330 130 L330 330 L650 330 M330 130 L650 130" stroke="#76B900" stroke-width="8" fill="none"/>
+<path d="M150 340 L460 340 L460 380 L650 380 M460 340 L460 170 L650 170" stroke="#76B900" stroke-width="8" fill="none"/>
+<path d="M650 330 L650 330" stroke="#76B900"/>
+<path d="M330 130 L650 130" stroke="#76B900" stroke-width="8"/>
+<rect x="650" y="90" width="260" height="120" rx="16" fill="#1E1E1E" stroke="#C9CED8" stroke-width="5"/>
+<rect x="650" y="300" width="260" height="120" rx="16" fill="#1E1E1E" stroke="#76B900" stroke-width="5"/>
+<path d="M910 150 L1200 150" stroke="#555555" stroke-width="8"/>
+<path d="M910 360 L1200 360" stroke="#76B900" stroke-width="8"/>
+<circle cx="330" cy="130" r="9" fill="#76B900"/><circle cx="460" cy="340" r="9" fill="#76B900"/>
+</svg>
+<div class="bit on" style="position:absolute;left:40px;top:70px">1</div>
+<div class="bit on" style="position:absolute;left:40px;top:280px">1</div>
+<div class="lb" style="left:44px;top:200px;font-size:34px">A</div>
+<div class="lb" style="left:44px;top:410px;font-size:34px">B</div>
+<div class="lb" style="left:700px;top:125px;font-size:48px">XOR</div>
+<div class="lb" style="left:700px;top:335px;font-size:48px;color:#76B900">AND</div>
+<div class="bit" style="position:absolute;left:1220px;top:90px">0</div>
+<div class="bit on" style="position:absolute;left:1220px;top:300px">1</div>
+<div class="lb y" style="left:1330px;top:125px;font-size:34px;text-align:left">SUM<br><span style="font-size:24px;color:#C9CED8">the digit</span></div>
+<div class="lb g" style="left:1330px;top:335px;font-size:34px;text-align:left">CARRY<br><span style="font-size:24px;color:#C9CED8">goes left</span></div>
+</div>
+<p class="lead">Carry 1, sum 0: that is written <b style="color:#FFD166">10</b>. It is the same as 9 + 1 = 10 in decimal.</p>
+
+</section>
+
+<section id="add4" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">PART 3 · Build with binary</p><h2>A row of boxes adds bigger numbers</h2></div>
+<div class="fig" style="width:1260px;height:420px"><div style="position:absolute;left:960px;top:150px;width:200px;height:150px;border-radius:16px;background:#1E1E1E;border:4px solid #76B900;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:34px;color:#F4F4F2;text-align:center;line-height:1.1">box 1</div><div style="position:absolute;left:660px;top:150px;width:200px;height:150px;border-radius:16px;background:#1E1E1E;border:4px solid #76B900;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:34px;color:#F4F4F2;text-align:center;line-height:1.1">box 2</div><div style="position:absolute;left:360px;top:150px;width:200px;height:150px;border-radius:16px;background:#1E1E1E;border:4px solid #76B900;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:34px;color:#F4F4F2;text-align:center;line-height:1.1">box 3</div><div style="position:absolute;left:60px;top:150px;width:200px;height:150px;border-radius:16px;background:#1E1E1E;border:4px solid #76B900;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:34px;color:#F4F4F2;text-align:center;line-height:1.1">box 4</div><div class="lb g" style="left:268px;top:205px;font-size:40px">←</div><div class="lb g" style="left:568px;top:205px;font-size:40px">←</div><div class="lb g" style="left:868px;top:205px;font-size:40px">←</div><div class="lb" style="left:60px;top:20px;width:200px;font-size:44px">0</div><div class="lb" style="left:60px;top:80px;width:200px;font-size:44px">0</div><div class="lb y" style="left:60px;top:330px;width:200px;font-size:52px">1</div><div class="lb" style="left:360px;top:20px;width:200px;font-size:44px">1</div><div class="lb" style="left:360px;top:80px;width:200px;font-size:44px">0</div><div class="lb y" style="left:360px;top:330px;width:200px;font-size:52px">0</div><div class="lb" style="left:660px;top:20px;width:200px;font-size:44px">0</div><div class="lb" style="left:660px;top:80px;width:200px;font-size:44px">1</div><div class="lb y" style="left:660px;top:330px;width:200px;font-size:52px">0</div><div class="lb" style="left:960px;top:20px;width:200px;font-size:44px">1</div><div class="lb" style="left:960px;top:80px;width:200px;font-size:44px">1</div><div class="lb y" style="left:960px;top:330px;width:200px;font-size:52px">0</div>
+<div class="lb d" style="left:1180px;top:30px;font-size:28px;text-align:left">top number: 0101 (5)</div>
+<div class="lb d" style="left:1180px;top:90px;font-size:28px;text-align:left">other number: 0011 (3)</div>
+<div class="lb y" style="left:1180px;top:340px;font-size:28px;text-align:left">answer: 1000 (8)</div>
+</div>
+<p class="lead">Each box adds one column and passes its carry to the next box on the left.</p>
+
+</section>
+
+<section id="lab4" class="accent center" data-transition="fade">
+<p class="eyebrow">LAB 4 of 5 · YOUR TURN</p>
+<h1 style="font-size:104px">Lab 4: Adding</h1>
+<p class="lead" style="font-size:56px">Use gates to add numbers.</p>
+<p class="pill" style="font-size:36px">Open Binary Lab, Lab 4</p>
+
+</section>
+
+<section id="mult" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">PART 3 · Build with binary</p><h2>Adding builds multiplying</h2></div>
+<p class="lead">Multiplying is adding again and again.</p>
+<div class="row mid" style="gap:20px;justify-content:center"><p class="big" style="font-size:96px;color:#F4F4F2">3 × 5</p><p class="big" style="font-size:80px">=</p><div style="width:240px;height:150px;border-radius:16px;background:#1E1E1E;border:4px solid #76B900;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:40px;text-align:center;flex:none">5</div><p class="big" style="font-size:80px;color:#F4F4F2">+</p><div style="width:240px;height:150px;border-radius:16px;background:#1E1E1E;border:4px solid #76B900;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:40px;text-align:center;flex:none">5</div><p class="big" style="font-size:80px;color:#F4F4F2">+</p><div style="width:240px;height:150px;border-radius:16px;background:#1E1E1E;border:4px solid #76B900;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:40px;text-align:center;flex:none">5</div></div>
+<p class="lead" style="color:#C9CED8">So multiplying is just adding, again and again. Your GPU has thousands of them.</p>
+
+</section>
+
+<section id="mem-draw" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">PART 3 · Build with binary</p><h2>Gates can remember too</h2></div>
+<div class="row mid" style="gap:40px">
+<div class="fig" style="width:900px;height:420px">
+<svg width="900" height="420" viewBox="0 0 900 420">
+<polygon points="260,70 400,140 260,210" fill="#1E1E1E" stroke="#76B900" stroke-width="6"/>
+<circle cx="414" cy="140" r="14" fill="#1E1E1E" stroke="#76B900" stroke-width="6"/>
+<polygon points="640,230 500,300 640,370" fill="#1E1E1E" stroke="#76B900" stroke-width="6"/>
+<circle cx="486" cy="300" r="14" fill="#1E1E1E" stroke="#76B900" stroke-width="6"/>
+<path d="M428 140 L760 140 L760 300 L654 300" stroke="#FFD166" stroke-width="8" fill="none"/>
+<path d="M472 300 L140 300 L140 140 L260 140" stroke="#555555" stroke-width="8" fill="none"/>
+</svg>
+<div class="lb" style="left:285px;top:120px;font-size:34px">NOT</div>
+<div class="lb" style="left:525px;top:280px;font-size:34px">NOT</div>
+<div class="lb y" style="left:780px;top:200px;font-size:40px">1</div>
+<div class="lb d" style="left:100px;top:200px;font-size:40px">0</div>
+</div>
+<div class="col" style="gap:16px">
+<p class="lead">Two NOT gates in a circle.</p>
+<p class="lead" style="color:#C9CED8">Each one flips the other, so the loop <b style="color:#76B900">keeps</b> its value.</p>
+<p class="pill">That is 1 bit of memory</p>
+</div>
+</div>
+<p class="lead">8 GB of RAM is about 68,700,000,000 of these.</p>
+
+</section>
+
+<section id="build" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">PART 3 · Build with binary</p><h2>From gates to a computer</h2></div>
+<div class="row" style="gap:16px;align-items:flex-end;height:540px">
+<div class="node" style="height:250px;justify-content:flex-end;align-items:center"><div class="step">1</div><p class="t" style="font-size:38px">Gates</p><p class="s">rule boxes</p></div>
+<div class="node" style="height:320px;justify-content:flex-end;align-items:center"><div class="step">2</div><p class="t" style="font-size:38px">Adding</p><p class="s">gates that add</p></div>
+<div class="node" style="height:390px;justify-content:flex-end;align-items:center"><div class="step">3</div><p class="t" style="font-size:38px">Multiplier</p><p class="s">adders again and again</p></div>
+<div class="node" style="height:460px;justify-content:flex-end;align-items:center"><div class="step">4</div><p class="t" style="font-size:38px">Memory</p><p class="s">gates that remember</p></div>
+<div class="node hot" style="height:530px;justify-content:flex-end;align-items:center"><div class="step" style="background:#111111;color:#76B900">5</div><p class="t" style="font-size:38px">Computer</p><p class="s">adders, memory, decisions</p></div>
+</div>
+<p class="lead" style="color:#C9CED8">Every step is built from the step before it.</p>
+
+</section>
+
+<section id="lab5" class="accent center" data-transition="fade">
+<p class="eyebrow">LAB 5 of 5 · YOUR TURN · THE FINALE</p>
+<h1 style="font-size:104px">Lab 5: The treasure hunt</h1>
+<p class="lead" style="font-size:56px">Help Captain Bit open his treasure chest.</p>
+<p class="pill" style="font-size:36px">Open Binary Lab, Lab 5</p>
+
+</section>
+
+<section id="wrap" class="dark center" data-transition="fade">
+<p class="eyebrow">CONCLUSION · Wrap-up</p>
+<h1>Everything is 0 and 1</h1>
+<div class="row" style="gap:20px">
+<div class="node"><p class="t">Letters</p><p class="s">numbers</p></div>
+<div class="node"><p class="t">Pictures</p><p class="s">grids of numbers</p></div>
+<div class="node"><p class="t">Decisions</p><p class="s">gates</p></div>
+<div class="node hot"><p class="t">Adding</p><p class="s">gates in a row</p></div>
+</div>
+<p class="lead">League scoreboard time.</p>
+<p class="lead fragment" style="color:#76B900">Next class: you write your first program.</p>
+
+</section>
+
+<section id="tr-what" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">BONUS · Inside the hardware</p><h2>What is a transistor?</h2></div>
+<p class="lead">A tiny switch with no moving parts. A small electric signal pushes it ON or OFF, like a tap that opens by itself.</p>
+<div class="fig" style="width:1300px;height:470px">
+<svg width="1300" height="470" viewBox="0 0 1300 470">
+<rect x="40" y="290" width="1220" height="80" rx="12" fill="#262626" stroke="#C9CED8" stroke-width="4"/>
+<rect x="40" y="305" width="480" height="50" fill="#76B900"/>
+<rect x="780" y="305" width="480" height="50" fill="#76B900"/>
+<rect x="560" y="250" width="180" height="140" rx="10" fill="#76B900" stroke="#111111" stroke-width="4"/>
+<path d="M650 250 L650 110" stroke="#FFD166" stroke-width="10"/>
+<circle cx="650" cy="90" r="48" fill="#FFD166" stroke="#111111" stroke-width="4"/>
+<path d="M630 90 L650 70 L670 90 M650 70 L650 112" stroke="#111111" stroke-width="6" fill="none"/>
+<path d="M440 330 L520 330 M490 310 L520 330 L490 350" stroke="#111111" stroke-width="8" fill="none"/>
+<path d="M840 330 L920 330 M890 310 L920 330 L890 350" stroke="#111111" stroke-width="8" fill="none"/>
+</svg>
+<div class="lb g" style="left:20px;top:395px;font-size:40px">SOURCE</div>
+<div class="lb d" style="left:20px;top:440px;font-size:26px">electricity comes in</div>
+<div class="lb g" style="left:1090px;top:395px;font-size:40px">DRAIN</div>
+<div class="lb d" style="left:1065px;top:440px;font-size:26px">electricity goes out</div>
+<div class="lb y" style="left:730px;top:55px;font-size:40px">GATE</div>
+<div class="lb d" style="left:730px;top:100px;font-size:26px;text-align:left">the control: a tiny signal<br>moves the green door</div>
+<div class="lb" style="left:575px;top:405px;font-size:26px;color:#76B900">door</div>
+</div>
+
+</section>
+
+<section id="tr-onoff" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">BONUS · Inside the hardware</p><h2>OFF is 0. ON is 1.</h2></div>
+<div class="row" style="gap:28px">
+<div class="panel">
+<p class="t">Gate = 0</p>
+<div class="fig" style="width:760px;height:330px">
+<svg width="760" height="330" viewBox="0 0 760 330">
+<path d="M50 120 L330 120" stroke="#76B900" stroke-width="10" fill="none"/>
+<path d="M430 120 L640 120 L640 150 M640 220 L640 280 L50 280 L50 220 M50 120 L50 150" stroke="#555555" stroke-width="10" fill="none"/>
+<path d="M330 120 L420 70" stroke="#FFD166" stroke-width="10"/>
+<circle cx="330" cy="120" r="12" fill="#C9CED8"/><circle cx="430" cy="120" r="12" fill="#C9CED8"/>
+<circle cx="640" cy="185" r="48" fill="#2A2A2A" stroke="#555555" stroke-width="6"/>
+<path d="M620 205 L640 165 L660 205" stroke="#555555" stroke-width="6" fill="none"/>
+<path d="M32 150 L68 150 M42 170 L58 170" stroke="#C9CED8" stroke-width="8"/>
+<path d="M32 195 L68 195 M42 215 L58 215" stroke="#C9CED8" stroke-width="8"/>
+</svg>
+<div class="lb d" style="left:290px;top:150px;font-size:26px">door closed</div>
+<div class="lb d" style="left:610px;top:240px;font-size:26px">lamp OFF</div>
+<div class="lb d" style="left:60px;top:150px;font-size:26px;text-align:left">battery</div>
+</div>
+<p class="s">No signal at the gate. Electricity is stopped.</p>
+</div>
+<div class="panel hot">
+<p class="t" style="color:#76B900">Gate = 1</p>
+<div class="fig" style="width:760px;height:330px">
+<svg width="760" height="330" viewBox="0 0 760 330">
+<path d="M50 120 L640 120 L640 150 M640 220 L640 280 L50 280 L50 220 M50 120 L50 150" stroke="#76B900" stroke-width="10" fill="none"/>
+<path d="M330 120 L430 120" stroke="#FFD166" stroke-width="10"/>
+<circle cx="330" cy="120" r="12" fill="#C9CED8"/><circle cx="430" cy="120" r="12" fill="#C9CED8"/>
+<circle cx="640" cy="185" r="48" fill="#FFD166" stroke="#FFFFFF" stroke-width="6"/>
+<path d="M620 205 L640 165 L660 205" stroke="#111111" stroke-width="6" fill="none"/>
+<path d="M32 150 L68 150 M42 170 L58 170" stroke="#C9CED8" stroke-width="8"/>
+<path d="M32 195 L68 195 M42 215 L58 215" stroke="#C9CED8" stroke-width="8"/>
+</svg>
+<div class="lb g" style="left:290px;top:150px;font-size:26px">door open</div>
+<div class="lb y" style="left:610px;top:240px;font-size:26px">lamp ON</div>
+<div class="lb d" style="left:60px;top:150px;font-size:26px;text-align:left">battery</div>
+</div>
+<p class="s">A signal at the gate. Electricity flows.</p>
+</div>
+</div>
+
+</section>
+
+<section id="chip-co" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">BONUS · Inside the hardware</p><h2>From idea to chip: who, and how long</h2></div>
+<div class="row" style="gap:36px;align-items:stretch">
+<div class="panel" style="width:520px;flex:none;justify-content:space-between">
+<p class="t" style="font-size:34px">1. The design (a floor plan)</p>
+<svg width="460" height="320" viewBox="0 0 460 320"><rect x="10" y="10" width="440" height="300" rx="14" fill="#1E1E1E" stroke="#76B900" stroke-width="5"/><rect x="70" y="60" width="70" height="60" rx="6" fill="#76B900"/><rect x="150" y="60" width="70" height="60" rx="6" fill="#76B900"/><rect x="230" y="60" width="70" height="60" rx="6" fill="#76B900"/><rect x="310" y="60" width="70" height="60" rx="6" fill="#76B900"/><rect x="70" y="130" width="70" height="60" rx="6" fill="#76B900"/><rect x="150" y="130" width="70" height="60" rx="6" fill="#76B900"/><rect x="230" y="130" width="70" height="60" rx="6" fill="#76B900"/><rect x="310" y="130" width="70" height="60" rx="6" fill="#76B900"/><rect x="70" y="212" width="320" height="26" rx="6" fill="#A9D65C"/><rect x="24" y="60" width="34" height="178" rx="6" fill="#FFD166"/><rect x="402" y="60" width="34" height="178" rx="6" fill="#FFD166"/><rect x="70" y="252" width="320" height="38" rx="6" fill="#8A8F98"/></svg>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 28px"><div class="row mid" style="gap:10px"><div style="width:26px;height:26px;border-radius:6px;background:#76B900"></div><p style="font-size:26px">Cores</p></div><div class="row mid" style="gap:10px"><div style="width:26px;height:26px;border-radius:6px;background:#A9D65C"></div><p style="font-size:26px">Cache</p></div><div class="row mid" style="gap:10px"><div style="width:26px;height:26px;border-radius:6px;background:#FFD166"></div><p style="font-size:26px">Memory</p></div><div class="row mid" style="gap:10px"><div style="width:26px;height:26px;border-radius:6px;background:#8A8F98"></div><p style="font-size:26px">I/O</p></div></div>
+<p class="s">Engineers write the chip as code. Software from companies like Synopsys and Cadence checks it before anything is built.</p>
+</div>
+<div class="col" style="gap:14px;flex:1">
+<div class="row mid" style="gap:20px;background:#1E1E1E;border:3px solid #333333;border-radius:16px;padding:14px 20px"><div class="step">1</div><div style="width:250px;flex:none"><p style="font-family:Fredoka,sans-serif;font-weight:600;font-size:40px;line-height:1.1">Design</p></div><p style="font-size:28px;color:#C9CED8;flex:1;line-height:1.25">NVIDIA, AMD, Apple. They design chips but own no factory.</p><p class="pill" style="align-self:center;white-space:nowrap;flex:none">1 to 3 years</p></div>
+<div class="row mid" style="gap:20px;background:#1E1E1E;border:3px solid #333333;border-radius:16px;padding:14px 20px"><div class="step">2</div><div style="width:250px;flex:none"><p style="font-family:Fredoka,sans-serif;font-weight:600;font-size:40px;line-height:1.1">Tape-out</p></div><p style="font-size:28px;color:#C9CED8;flex:1;line-height:1.25">The final layout file is sent to the factory and the masks are made.</p><p class="pill" style="align-self:center;white-space:nowrap;flex:none">1 to 2 months</p></div>
+<div class="row mid" style="gap:20px;background:#1E1E1E;border:3px solid #333333;border-radius:16px;padding:14px 20px" style="border-color:#76B900"><div class="step">3</div><div style="width:250px;flex:none"><p style="font-family:Fredoka,sans-serif;font-weight:600;font-size:40px;line-height:1.1">Fab</p></div><p style="font-size:28px;color:#C9CED8;flex:1;line-height:1.25">TSMC in Taiwan, Samsung, Intel. 1,000+ steps on each wafer.</p><p class="pill" style="align-self:center;white-space:nowrap;flex:none">about 3 months</p></div>
+<div class="row mid" style="gap:20px;background:#1E1E1E;border:3px solid #333333;border-radius:16px;padding:14px 20px"><div class="step">4</div><div style="width:250px;flex:none"><p style="font-family:Fredoka,sans-serif;font-weight:600;font-size:40px;line-height:1.1">Package + test</p></div><p style="font-size:28px;color:#C9CED8;flex:1;line-height:1.25">Each chip is cut, wired into a package and tested.</p><p class="pill" style="align-self:center;white-space:nowrap;flex:none">1 to 2 months</p></div>
+<div class="row mid" style="gap:20px;background:#76B900;color:#111111;border-radius:16px;padding:14px 24px"><p style="font-family:Fredoka,sans-serif;font-weight:700;font-size:44px;flex:1">Idea to chip in your hand</p><p style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:48px">2 to 4 years</p></div>
+</div>
+</div>
+
+</section>
+
+<section id="chip" class="dark col" data-transition="fade">
+<div class="col" style="gap:8px"><p class="eyebrow">BONUS · Inside the hardware</p><h2>How a chip is made</h2></div>
+<div class="row" style="gap:16px;align-items:stretch">
+<div class="panel" style="justify-content:flex-start"><svg width="200" height="130" viewBox="0 0 200 150"><polygon points="20,140 100,30 180,140" fill="#E0C068" stroke="#8A6D1E" stroke-width="4"/><circle cx="70" cy="110" r="5" fill="#8A6D1E"/><circle cx="110" cy="95" r="5" fill="#8A6D1E"/><circle cx="130" cy="125" r="5" fill="#8A6D1E"/></svg><div class="step">1</div><p class="t" style="font-size:36px">Sand</p><p class="s">Purified into silicon</p><p class="code" style="font-size:24px;color:#FFD166;text-align:center;line-height:1.25">99.999999999% pure</p></div>
+<div class="panel" style="justify-content:flex-start"><svg width="200" height="130" viewBox="0 0 200 150"><circle cx="100" cy="75" r="68" fill="#9AA79A" stroke="#C9CED8" stroke-width="4"/><g fill="#5E6B5E"><rect x="75" y="25" width="20" height="16"/><rect x="105" y="25" width="20" height="16"/><rect x="50" y="46" width="20" height="16"/><rect x="75" y="46" width="20" height="16"/><rect x="105" y="46" width="20" height="16"/><rect x="130" y="46" width="20" height="16"/><rect x="50" y="67" width="20" height="16"/><rect x="75" y="67" width="20" height="16"/><rect x="105" y="67" width="20" height="16"/><rect x="130" y="67" width="20" height="16"/><rect x="50" y="88" width="20" height="16"/><rect x="75" y="88" width="20" height="16"/><rect x="105" y="88" width="20" height="16"/><rect x="130" y="88" width="20" height="16"/><rect x="75" y="109" width="20" height="16"/><rect x="105" y="109" width="20" height="16"/></g></svg><div class="step">2</div><p class="t" style="font-size:36px">Wafer</p><p class="s">A thin round slice with hundreds of chips</p><p class="code" style="font-size:24px;color:#FFD166;text-align:center;line-height:1.25">300 mm wide, one crystal</p></div>
+<div class="panel" style="justify-content:flex-start"><svg width="200" height="130" viewBox="0 0 200 150"><circle cx="100" cy="16" r="14" fill="#FFD166"/><polygon points="80,30 120,30 160,90 40,90" fill="#FFD166" opacity=".35"/><rect x="30" y="90" width="55" height="12" fill="#C9CED8"/><rect x="115" y="90" width="55" height="12" fill="#C9CED8"/><rect x="20" y="125" width="160" height="16" fill="#76B900"/></svg><div class="step">3</div><p class="t" style="font-size:36px">Light</p><p class="s">Prints the pattern through a mask</p><p class="code" style="font-size:24px;color:#FFD166;text-align:center;line-height:1.25">EUV light, 13.5 nm. Machine by ASML, over $200M</p></div>
+<div class="panel" style="justify-content:flex-start"><svg width="200" height="130" viewBox="0 0 200 150"><rect x="30" y="115" width="140" height="20" fill="#5E6B5E"/><rect x="40" y="92" width="120" height="20" fill="#76B900"/><rect x="50" y="69" width="100" height="20" fill="#A9D65C"/><rect x="60" y="46" width="80" height="20" fill="#4D7A00"/><rect x="70" y="23" width="60" height="20" fill="#FFD166"/></svg><div class="step">4</div><p class="t" style="font-size:36px">Layers</p><p class="s">Etch and build up, again and again</p><p class="code" style="font-size:24px;color:#FFD166;text-align:center;line-height:1.25">1,000+ steps, about 3 months</p></div>
+<div class="panel hot" style="justify-content:flex-start"><svg width="200" height="130" viewBox="0 0 200 150"><rect x="55" y="35" width="90" height="80" rx="8" fill="#1E1E1E" stroke="#76B900" stroke-width="5"/><g stroke="#C9CED8" stroke-width="5"><path d="M40 50 H55 M40 75 H55 M40 100 H55 M145 50 H160 M145 75 H160 M145 100 H160 M80 20 V35 M100 20 V35 M120 20 V35 M80 115 V130 M100 115 V130 M120 115 V130"/></g><rect x="80" y="55" width="40" height="40" fill="#76B900"/></svg><div class="step" style="background:#111111;color:#76B900">5</div><p class="t" style="font-size:36px">Chip</p><p class="s">Cut apart, packaged, tested</p><p class="code" style="font-size:24px;color:#FFD166;text-align:center;line-height:1.25">1 to 2 months more</p></div>
+</div>
+<div class="row mid" style="gap:24px">
+<p class="pill">Clean room: one speck of dust is bigger than a transistor</p>
+</div>
+
+</section>
+
+</div>
+<div id="nav"><button id="prev">Back</button><span id="pos"></span><button id="next">Next</button></div>
+<script>
+(function(){
+var S=[].slice.call(document.querySelectorAll('#stage > section')),i=0,st=document.getElementById('stage');
+function fit(){var k=Math.min(innerWidth/1920,(innerHeight-44)/1080);st.style.transform='translate(-50%,-50%) scale('+k+')'}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,j){s.classList.toggle('on',j===i)});document.getElementById('pos').textContent=(i+1)+' / '+S.length;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+function next(){var f=S[i].querySelector('.fragment:not(.visible)');if(f){f.classList.add('visible');return}show(i+1)}
+function prev(){show(i-1)}
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+addEventListener('keydown',function(e){if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();next()}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();prev()}});
+var sx=null;addEventListener('touchstart',function(e){sx=e.touches[0].clientX});addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40){dx<0?next():prev()}sx=null});
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1),10)||1)-1);
+})();
+</script></body></html>
