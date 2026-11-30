@@ -56,3 +56,4 @@ By the end of the course, a student can:
 
 - [Class 1: What is a computer?](class-1/) slides and printables
 - [Class 2: Binary Lab](class-2/) hands-on lab
+- [Class 3: Mission Control](class-3/) hands-on lab
