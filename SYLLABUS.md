@@ -35,7 +35,7 @@ By the end of the course, a student can:
 | 1 | What is a computer? | Sort devices, name the parts, open a real PC, draw how the parts connect |
 | 2 | Binary Lab | Flip bits, paint 8x8 pictures with 0s and 1s, write letters and their name in binary, mix colors |
 | 3 | Inside the Internet | Internet Mission Control lab: addresses, ping, encryption, packets, routing, and a bonus HTML page |
-| 4 | Wi-Fi, wired, cellular, satellite | Match connections to real needs; follow a web address's journey |
+| 4 | Wi-Fi, wired, cellular, satellite | Connection Detectives lab: match connections to real places, explore delay, link the Moon base, follow a web address |
 | Flex F2 | Security and phishing | Spot fake messages and weak passwords |
 | 5 | Logic and pseudocode | Build AND, OR, NOT circuits, solve door puzzles, write rules for a game |
 | 6 | First playable game | Build a first game in MakeCode Arcade |
@@ -57,3 +57,4 @@ By the end of the course, a student can:
 - [Class 1: What is a computer?](class-1/) slides and printables
 - [Class 2: Binary Lab](class-2/) hands-on lab
 - [Class 3: Inside the Internet](class-3/) Internet Mission Control hands-on lab
+- [Class 4: Wi-Fi, wired, cellular, satellite](class-4/) Connection Detectives hands-on lab

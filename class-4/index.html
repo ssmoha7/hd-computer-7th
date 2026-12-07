@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Connection Detectives</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0E1210;--panel:#171D19;--panel2:#1F2722;--line:#2D382F;--fg:#EDF2EA;--muted:#9AA79A;--green:#76B900;--green-d:#4D7A00;--yellow:#FFD166;--red:#FF6B6B;--blue:#5AA9FF;
+--display:'Fredoka','Trebuchet MS',sans-serif;--body:'Nunito Sans',Arial,sans-serif;--mono:'JetBrains Mono','Courier New',monospace;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.4;margin:0;padding:20px max(16px,env(safe-area-inset-left,0px)) 40px}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--display);font-size:clamp(30px,6vw,46px);margin:0;line-height:1.05}
+h1 span{color:var(--green)}
+p{margin:0}.sub{color:var(--muted)}
+#net{background:var(--panel);border:2px solid var(--line);border-radius:14px}
+.abc{display:flex;flex-wrap:wrap;gap:3px;font:700 14px var(--mono)}
+.abc div{background:var(--panel2);border-radius:6px;padding:4px 6px;text-align:center;min-width:34px}
+.abc div b{display:block;color:var(--muted);font-weight:400}
+.abc div span{color:var(--yellow)}
+.stg{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.stg.locked{opacity:.45}
+.stg.pass{border-color:var(--green-d)}
+.stg.open{border-color:var(--green)}
+.stg h2{margin:0;font:600 22px var(--display)}
+.stg h2 small{display:block;font:700 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.res{background:#10200A;border:2px dashed var(--green);border-radius:12px;padding:10px 14px;font:700 20px var(--mono);color:var(--yellow)}
+.res small{display:block;font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.btn{font:700 16px var(--body);color:var(--fg);background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--green)}.btn:disabled{opacity:.4;cursor:default}
+.btn.go{background:var(--green);color:#0E1210;border-color:var(--green)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font:700 17px var(--mono);min-height:24px}
+.msg.bad{color:var(--red)}.msg.good{color:var(--green)}
+.hint{background:var(--panel2);border-left:4px solid var(--yellow);border-radius:8px;padding:8px 12px;color:var(--yellow);font-size:15px}
+.tile{font:700 16px var(--body);background:var(--panel2);border:3px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--fg);text-align:left;min-width:150px}
+.tile small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.tile.used{background:var(--green);border-color:var(--green);color:#0E1210}.tile.used small{color:#1c2a05}
+.path{font:700 18px var(--mono);color:var(--yellow);min-height:28px}
+.fact{background:#10200A;border-radius:10px;padding:10px 14px;color:var(--fg)}
+.book{border-collapse:collapse;font:17px var(--mono)}
+.book th,.book td{border:1px solid var(--line);padding:6px 14px;text-align:left}
+.book th{color:var(--green);background:var(--panel2)}
+input[type=text],input[type=number]{font:700 20px var(--mono);color:var(--fg);background:#0A0D0B;border:2px solid var(--line);border-radius:8px;padding:6px 10px;width:110px}
+.pk{font:700 22px var(--mono);background:var(--panel2);border:3px solid var(--blue);color:var(--fg);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:84px;text-align:center}
+.pk small{display:block;font:700 12px var(--body);color:var(--blue)}
+.pk.used{opacity:.3;cursor:default}
+.built{font:700 26px var(--mono);color:var(--yellow);letter-spacing:.08em;min-height:40px;white-space:pre}
+.browser{background:#0A0D0B;border:2px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.url{font:700 16px var(--mono);background:var(--panel2);border-radius:8px;padding:8px 12px;color:var(--yellow)}
+.trip{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font:700 14px var(--mono)}
+.trip span{background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--muted)}
+.trip span.lit{background:var(--blue);border-color:var(--blue);color:#0E1210}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.q p{font-weight:700;margin-bottom:4px}
+svg text{font-family:var(--body)}
+.read{background:var(--panel2);border-left:4px solid var(--green);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:10px;font-size:18px}
+.read b{color:var(--yellow)}
+.think{border-top:2px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.think h3{margin:0;font:700 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--yellow)}
+.meter{height:16px;border-radius:10px;background:#0A0D0B;border:2px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5AA9FF,#FFD166);transition:width .5s}
+.scrl{background:#E8D8A8;color:#2b2210;border-radius:12px;padding:12px 16px;font:700 17px var(--body);border-left:8px solid #b79a4a;border-right:8px solid #b79a4a}
+.ipt{border-collapse:collapse;font:16px var(--mono)}.ipt td,.ipt th{border:1px solid var(--line);padding:6px 12px;text-align:left}.ipt th{color:var(--green);background:var(--panel2)}.ipt td:first-child{color:var(--yellow);font-weight:700}
+.pg{display:grid;grid-template-columns:150px 90px 1fr;gap:8px;align-items:center;font:16px var(--mono)}
+.pg .t{font-weight:700;color:var(--yellow)}
+.edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.edit textarea{font:16px/1.5 var(--mono);color:var(--fg);background:#0A0D0B;border:2px solid var(--line);border-radius:10px;padding:10px;min-height:240px;width:100%;resize:vertical}
+.pv{background:#F4F4F2;color:#111;border-radius:10px;padding:14px 16px;min-height:240px;font:17px/1.5 var(--body);overflow:auto}
+.pv h1{font:700 30px var(--display);margin:0 0 8px;color:#111}.pv p{margin:0 0 10px}.pv svg{width:120px;height:96px;display:block;margin:6px 0}
+.ms{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:8px 12px}
+.ms i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-style:normal;font-weight:700;color:#0E1210}
+.ms.done i{background:var(--green);border-color:var(--green)}.ms.done i::after{content:"✓"}
+.qq{background:var(--panel2);border-radius:12px;padding:10px 14px}
+.qq.ok{outline:2px solid var(--green)}
+.qq p{font-weight:700;margin-bottom:4px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;animation:twk 5s ease-in-out infinite;background-image:radial-gradient(1.5px 1.5px at 40px 60px,#fff,transparent),radial-gradient(1px 1px at 160px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 260px 30px,#FFD166,transparent),radial-gradient(1px 1px at 90px 200px,#fff,transparent),radial-gradient(1.5px 1.5px at 220px 240px,#5AA9FF,transparent);background-size:300px 280px}
+@keyframes twk{0%,100%{opacity:.25}50%{opacity:.7}}
+@keyframes fall{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(170px) rotate(300deg);opacity:.2}}
+.wrap{position:relative;z-index:1}
+.cap{display:flex;gap:14px;align-items:center}
+.cap .ca svg{width:66px;height:66px;display:block;animation:bob 3s ease-in-out infinite}
+.bub{background:#fff;color:#0E1210;font-weight:700;border-radius:14px;padding:9px 14px;position:relative}
+.bub::before{content:"";position:absolute;left:-8px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+.cf{animation:fall 2.6s linear infinite}
+.bobsvg{animation:bob 3s ease-in-out infinite}
+.scene{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;background:#0A0D0B;border:2px solid var(--line);border-radius:14px;padding:10px}
+.fig{text-align:center;font:700 13px var(--mono);color:var(--muted);max-width:120px}
+.fig svg{width:88px;height:70px;display:block;margin:0 auto 4px}
+.fig em{font-style:normal;color:var(--yellow)}
+.arr{font:700 26px var(--mono);color:var(--green)}
+.ti svg{width:64px;height:52px;display:block;margin:0 0 6px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes pulse{0%{opacity:.1}50%{opacity:1}100%{opacity:.1}}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@keyframes flash{0%,60%,100%{opacity:.15}65%,75%{opacity:1}}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-9px) scale(1.06)}}
+.fig svg{animation:bob 3s ease-in-out infinite}
+.fig:nth-child(3n) svg{animation-delay:-1s}.fig:nth-child(3n+1) svg{animation-delay:-2s}
+.arr{animation:nudge 1s ease-in-out infinite}
+.led{animation:blink 1.1s infinite}.led.b{animation-delay:-.5s}
+.wf{animation:pulse 1.6s infinite}.wf.b{animation-delay:-.5s}
+.flow{stroke-dasharray:10 18;animation:flow .8s linear infinite}
+.bolt{animation:flash 2.4s infinite}
+.wig{transform-origin:50% 60%;animation:wig 1.4s ease-in-out infinite}
+.hop{animation:hop 1.2s ease-in-out infinite!important}
+@media (prefers-reduced-motion:reduce){.fig svg,.arr,.led,.wf,.flow,.bolt,.wig,.hop{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Connection <span>Detectives</span></h1>
+  <div id="hero"></div>
+  <p class="sub">Each case is a level. Solve it and your packet opens the next one. Your cases and result codes are made for your name, so they only work for you. Your progress is saved on this device.</p>
+  <svg id="net" viewBox="0 0 700 96" width="100%" role="img" aria-label="Progress map: levels connected like a network"></svg>
+  <p class="msg" id="netmsg"></p>
+  <div id="levels" style="display:flex;flex-direction:column;gap:16px"></div>
+</div>
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function shuffle(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=(i*7+3)%(i+1);var t=b[i];b[i]=b[j];b[j]=t}return b}
+var LV=[],cards=[],cur=0;
+function mk32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shR(r,a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=b[i];b[i]=b[j];b[j]=t}return b}
+var NK='connection-lab-name',NAME='';
+try{NAME=(localStorage.getItem(NK)||'').trim()}catch(e){}
+if(!NAME){var hm=/[#&]n=([^&]+)/.exec(location.hash);if(hm)NAME=decodeURIComponent(hm[1]).trim()}
+if(!NAME){
+ $('#net').style.display='none';$('#netmsg').style.display='none';
+ var gc=el('section','stg open'),gh=el('h2');gh.appendChild(el('small',null,'Case file'));gh.appendChild(document.createTextNode('Who is the detective?'));gc.appendChild(gh);
+ gc.appendChild(el('p','sub','Type your first name. Your cases and your result codes are made just for you, so they only work with your name.'));
+ var gr=el('div','row'),gi=el('input');gi.type='text';gi.maxLength=20;gi.style.width='min(100%,260px)';gi.setAttribute('aria-label','Your first name');var gb=el('button','btn go','Start'),gm=el('p','msg');
+ gr.appendChild(gi);gr.appendChild(gb);gc.appendChild(gr);gc.appendChild(gm);$('#levels').appendChild(gc);
+ gb.addEventListener('click',function(){var v=gi.value.trim().replace(/\s+/g,' ');
+  if(v.length<2||!/^[A-Za-z][A-Za-z \-]*$/.test(v)){gm.className='msg bad';gm.textContent='Use 2 to 20 letters, no numbers.';return}
+  try{localStorage.setItem(NK,v)}catch(e){}
+  location.hash='n='+encodeURIComponent(v);location.reload()});
+ gi.addEventListener('keydown',function(e){if(e.key==='Enter')gb.click()});
+ return}
+var SALT='k4-9QzL',SEED=parseInt(sha(NAME.toLowerCase()).substr(0,8),16);
+function lc(i){return NAME.charAt(0).toUpperCase()+'-'+sha(NAME.toLowerCase()+'|L'+i+'|'+SALT).substr(0,4).toUpperCase()}
+function mcq(parent,q,r,onRight,onWrong,pre){var d=el('div','qq');d.appendChild(el('p',null,(pre||'')+q[1]));var fixed=false,wr=0,btns=[],lk=el('p','msg'),timer=null;
+ shR(r,q[2]).forEach(function(o){var b=el('button','btn opt',o);b.addEventListener('click',function(){
+  if(fixed||b.disabled)return;
+  if(sha(q[0]+'|'+o+'|'+SALT)===q[3]){fixed=true;clearInterval(timer);lk.textContent='';d.classList.add('ok');b.classList.add('go');btns.forEach(function(x){x.disabled=true});onRight(d,o)}
+  else{wr++;b.dataset.w='1';lockq();if(onWrong)onWrong(d,o)}});btns.push(b);d.appendChild(b)});
+ d.appendChild(lk);parent.appendChild(d);
+ function lockq(){var s=10*wr;btns.forEach(function(x){x.disabled=true});clearInterval(timer);lk.className='msg bad';lk.textContent='Locked for '+s+' s. Re-read the text, then try again.';
+  timer=setInterval(function(){s--;if(s>0){lk.textContent='Locked for '+s+' s. Re-read the text, then try again.';return}
+   clearInterval(timer);lk.textContent='';
+   var rest=btns.filter(function(x){return !x.dataset.w});shR(r,rest).forEach(function(x){d.insertBefore(x,lk);x.disabled=false})},1000)}
+ return d}
+var EXQ=null,exi=0;
+function nextExtra(){if(!EXQ)EXQ=shR(mk32(SEED+55555),QB.extra);var q=EXQ[exi%EXQ.length];exi++;return q}
+function mt(n){return n+' mistake'+(n===1?'':'s')}
+/* Every wrong answer adds one more question. The level finishes only when all extra questions are answered too. */
+function Gate(r){var g={extra:0,okx:0,ready:false,fired:false,cb:null,wrap:el('div'),msg:el('p','msg')};
+ g.wrap.style.cssText='display:flex;flex-direction:column;gap:12px';
+ g.wrong=function(){g.extra++;g.msg.className='msg bad';g.msg.textContent='Wrong answer. One more question was added at the bottom.';
+  mcq(g.wrap,nextExtra(),r,function(){g.okx++;g.check()},function(){g.wrong()},'Extra question: ')};
+ g.check=function(){if(g.ready&&!g.fired&&g.okx===g.extra){g.fired=true;g.msg.className='msg good';g.msg.textContent='All questions answered.';g.cb(g.extra)}else if(g.ready&&!g.fired){g.msg.className='msg';g.msg.textContent='Answer the extra questions below to finish.'}};
+ g.finish=function(cb){g.ready=true;g.cb=cb;g.check()};
+ g.mount=function(box){box.appendChild(g.msg);box.appendChild(g.wrap)};
+ return g}
+function mcset(box,qs,r,done,label){var g=Gate(r),ok=0,msg=el('p','msg');
+ shR(r,qs).forEach(function(q,i){mcq(box,q,r,function(){ok++;msg.className='msg good';msg.textContent=ok+' of '+qs.length+' right.';if(ok===qs.length){msg.textContent='';g.finish(function(x){done(x)})}},function(){msg.className='msg bad';msg.textContent='Not that one. '+(label||'Think again.');g.wrong()},(i+1)+'. ')});
+ box.appendChild(msg);g.mount(box)}
+var DATA={"QB":{"brief":[["b1","Which connection uses a cable?",["Wired","Wi-Fi","Cellular","Satellite"],"1ba1e141cab52af4af57003802dad28a756e900d3e9bfd28a6a6ac294661390b"],["b2","What does Wi-Fi connect your device to?",["The router in your home or school","A cell tower","A satellite","The Moon"],"c201f8835f83e55fda306a30122bb50447d1c963ca8f5c556c368ba7c9019387"],["b3","What does your phone use to reach the internet away from home?",["A cell tower","A cable plugged into the phone","Your home router","A flashlight"],"cd7214b50cc2163850f0f269df64fb91e49a4ae525bc3a99aaf4c4e084dc76b1"],["b4","Why is a satellite a good choice for a ship at sea?",["There are no cables or towers in the ocean","Ships love satellites","Satellites are free","The sea is made of Wi-Fi"],"f3feaa997838e910b215a41898a943b45404936103875f27877582143e319f07"],["b5","What is true about very high satellites?",["They are slow to answer, about half a second","They answer instantly","They only work at night","They use cables"],"26297621917424d757ffaa03c904b9f915bb170d7fdf9f0a2b76b10a8a4f6ef8"]],"delay":[["dl1","You want to play a fast live game. Which satellite is the better choice?",["A low one, close to Earth","A very high one, far from Earth","Either one, the delay is the same","Neither can ever work"],"974aac3a031c2fa3d211c1b22f88d143c85d0cb7eb5a7b9b4794dc731f7908d5"]],"think2":[["t21","Which reaches farther: Wi-Fi or a cell tower?",["A cell tower","Wi-Fi","They reach the same distance","Neither uses radio waves"],"4773e6bbd292266549b844dc591a19b559ed40946e8ea8f9a8219fb2e6467861"],["t22","The school Wi-Fi feels slow when 300 students use it at once. Why?",["Many devices share the same radio waves","The router is tired","Wi-Fi only works in the morning","The cables are too short"],"73160e8c399dbc6ff4dc8a095171123e55e2ed7cd5ba54adacf2a6fcd31d7a3d"]],"think3":[["t31","Why do very high satellites have a longer delay?",["The signal travels a longer way","The signal gets tired","Satellites are slow computers","They use old cables"],"f3f4135f03e2da59d7246ca3d6dd7046922b524e9766653d767fb22def7b0f7c"],["t32","Which activity suffers MOST from a long delay?",["Playing a live online game","Reading a page that is already loaded","Downloading a movie overnight","Listening to a song saved on your device"],"d5772ce90ff804351e951c1a26d6305de99a827d43293986367a47667b7634cb"]],"think4":[["t41","Why not use satellite for everything?",["It costs more and has a longer delay","Satellites cannot carry video","Satellites only work in space","Satellites are not real"],"0468cd643aa1815b4c2f2eb7fe05701cbc6e44746ef5c03a01485beec4b5a5c1"],["t42","A friend says \"wired is always best\". When is it NOT the best choice?",["When you need to move around while connected","When you want a steady connection","When you want the lowest delay","When you play a game at a desk"],"420fb1a0c928d740f3c69fc0fe819536ade2789aaef1989bf851be8cd5c44cd1"]],"think5":[["t51","Why does one message use cables AND radio?",["Each part of the trip has different needs","The internet cannot decide","Cables are broken","Radio is secret"],"82f154c32897db4f7137120956c88da6a3c0cda8c69091a4f21b8c9a19519ee4"],["t52","If the Moon link breaks, what is lost?",["Only the link to the Moon base; the rest of the internet still works","The whole internet","Every satellite","All your saved files"],"66858a9966d5635a66d7ffa56c6b4ad8fd317ed2e19fcc00b3cf79cb9464b6a5"]],"think6":[["t61","Why do websites have names and not only numbers?",["Names are easier for people to remember","Numbers are not allowed","Names are faster for computers","Websites are shy"],"8e09a2f6fd3b9c31f1358bc59672879d94ed5aa7d258df2719b778ccba5a6165"],["t62","The address book computer breaks. What happens?",["You cannot find websites by name, but a number address still works","The internet disappears forever","All websites are deleted","Your device turns off"],"b810c2aea37add4b01a49c6c1db9d6c74a950d750aa8680a8c9086216ef45327"]],"revise":[["r1","Why is a big message cut into small packets before it travels?",["If one packet is lost, only that small piece has to be sent again","Small packets look prettier","So that nobody can read it","Because cables are thin"],"591459c8968eda7f7034b1835b8dfc387b2747f22c02c028c1cb82296df54a68"],["r2","A storm breaks a cable. Why does your message usually still arrive?",["Routers send the packets along another road","The storm repairs the cable","The message waits for a week","Your device sends it again by magic"],"aa0649145327f70e9170d9930eabdb0ef9a782004cb6563d875f4b2713aa4ecc"],["r3","Why do we lock (encrypt) a message before sending it?",["Strangers' routers handle it on the way, and only people with the key can read it","Locked messages travel faster","Locked messages are smaller","It stops packets from getting lost"],"f30aa321c8241e891b13baadb6ae805655791ac31d34f9de535fb517f07b0aed"]],"extra":[["e1","Which connection is usually the fastest and steadiest?",["Wired","Wi-Fi","Cellular","Satellite"],"e3c4b46ab13e7db5e9172e423889fd6821fbf085594d2422d713791886e08507"],["e2","Where do you usually find a router?",["In a home or school, connecting devices to the internet","On the Moon","Only inside a cell tower","Only under the sea"],"5c750d883c83a571e31eea8630891d92f347076985aa18b716dd8fbd6e58d2a6"],["e3","5G belongs to which connection?",["Wired","Wi-Fi","Cellular","Satellite"],"b00a713646f755b8bbc9ac9cf5d2a68afa08d012f181e4df1c811268c6037c43"],["e4","What is the time a small message needs to go and come back called?",["Delay (ping)","Download","A password","A router"],"14492440b57ef371e497b6f3d29715e3cd8137b61ec241cf60f09f305db24808"],["e5","How are cell towers mostly connected to the internet?",["By cables","By your phone's Wi-Fi","They are not connected","By paper letters"],"f7e43ca0f8e1daf8c867def9b25164b7b6d6d12753d2452ad3f2567ad0b3173c"],["e6","What is a router for?",["It sends packets toward their destination","It makes websites","It stores your photos","It paints screens"],"0cb435230f7694d7b4103eaa29ec73f5292b1c5f541f1637cebc1fdbe08a5308"],["e7","Which is true about Wi-Fi?",["It uses radio waves for a short distance","It uses a thick cable","It works only on ships","It works only at night"],"4a7c1c2d8feb1dfc08f6854e5cbe9ca6c7907a97ce9453463f67db9db12751d7"],["e8","What do the address book computers (DNS) do?",["Turn website names into number addresses","Make websites faster","Lock your messages","Fix broken cables"],"15358743e8ed6ab6e8e37ede142b0f1ba627ead0332acb466105523b150c5d84"],["e9","Why do big websites use data centers?",["Many computers keep the websites ready for everyone","To hide the internet","To make cables thinner","To keep satellites warm"],"356400ee8c2054d6ad2bddf90fcecfc0ee378eda1db44ee852d7d37a47c5c99a"],["e10","What is a packet?",["A small piece of a message","A kind of cable","A type of satellite","A password"],"24770e22c5b7eeedbd5a31defa60b3ccc3ecf679b03f8bd50b4d92b7adcfebe0"],["e11","What does encryption do?",["Scrambles a message so only the key holder can read it","Makes it faster","Makes it longer","Deletes it"],"4d0b8ea325003d992c4d3824569870e5140ee551e49001072497e7b5850c264b"],["e12","Which one looks like a number address?",["192.0.2.45","moon.base","HELLO","5G"],"0af2c256195c297093165ca197a819a0eba03d9d603bcf9cd67afc1841780c8b"],["e13","On a ship at sea with no towers nearby, which connection would you choose?",["Wired","Wi-Fi","Cellular","Satellite"],"e15f9545e89619f4adfc75e9f8e4e495b2e91d31e5792928b86f6eb79ca86c16"],["e14","Which one is NOT a way to connect to the internet?",["Telepathy","Satellite","Cellular","Wi-Fi"],"65688b3f5365b4a47f84e22878d41f029e648757dd530fb565a059b7d80f2a89"],["e15","Why is a gamer happy with a low ping?",["There is less lag","The screen gets bigger","The game is free","The sound is louder"],"a0ba5f1acc7c8ded22e770c98aa01d46e12c3598131be8a16cb5cc398b6ea00b"],["e16","Light signals in thin glass fibers belong to which connection?",["Wired","Wi-Fi","Cellular","Satellite"],"dfadbdcf8ebfaa0d9d06b0a86e9e3c59016dedbac528f333b48a445eb5cb0955"],["e17","Who decides which road each packet takes?",["Routers","The keyboard","The screen","The mouse"],"d648595173c5a2bfaaf4f117b5ed9c27de95289030077b7772edfd4e30f3c8c3"],["e18","About how long does a radio signal take to reach the Moon?",["About 1.3 seconds","No time at all","About 1 hour","About 1 day"],"b04212baf4bcbcaba70c306aa82cd5409750b4560d3319009215ed31d306a9f4"],["e19","You walk across town and keep your connection the whole time. You are probably using...",["Cellular","A cable plugged into the wall","Nothing","The Moon"],"333a69e8c5157bca3417bbbe1342de6da4f3dc85afa43a5ab6cf3b2e2eb4c4d8"],["e20","What happens to packets if one road is cut?",["They take another road","They disappear forever","They stop the whole internet","They turn into Wi-Fi"],"9e50fa1808125eb1861c5f53ada9d0921b21f108719acc009356eabd0398b336"]],"scroll":[["s1","Which connection uses a cable?",["Wired","Wi-Fi","Cellular","Satellite"],"8f37ce693db94b1f7da7861ceaf5a168d0f329acf1f2be9eae55350e84e0ef82"],["s2","Wi-Fi connects your device to the...",["Router","Cell tower","Moon","Printer"],"dd06de5963cd201b6049244e6fb004d310e5273ed50bc7806c7c8516dbcc66b5"],["s3","Away from home, a phone mainly uses...",["A cell tower","A home router","A garden cable","A rocket"],"4f70060b8447e701706b9e4c26af07b3bf371786099c2f7afe8902b773449ac6"],["s4","Which connection works best on a ship in the middle of the ocean?",["Satellite","Wired","Wi-Fi from a router on the beach","Cellular from a tower in the city"],"6508d503d8e7fd9aac7bdd755407f2b36f67741986850280b798cf3c420b7939"],["s5","How long does a radio signal take to reach the Moon?",["About 1.3 seconds","No time at all","About 1 hour","About 1 day"],"04ae8752eadc09421a687eb68644341791a2bdbe0ff36b6cc4342314157af2b1"],["s6","Why can Wi-Fi alone not connect a farm 50 km from town?",["Wi-Fi only reaches a few rooms from the router","Wi-Fi does not work on farms","Farms have no electricity","Wi-Fi only works at night"],"ad89d95bda184977b2f110608e9341fcb152aea5055daa4c157c9d479ffe7a33"],["s7","How is a home router usually connected to the internet?",["By a cable","By magic","By the Moon","By a flashlight"],"c896e617f258e950f552c5df5dce8b0f2c3dc9329f8db59c575ea108e745d58c"],["s8","What is a ping?",["The time a small message takes to go and come back","A type of cable","A secret password","A kind of satellite"],"45abfdf24f17396249937ec006f1b1674f4a1cd72fa752059c9184be82ed5f61"],["s9","Which connection does NOT use radio waves?",["Wired","Wi-Fi","Cellular","Satellite"],"b447a70806011acc443624369807d8f45c5bd6f6bcdb3aa652b9f81a39b8b915"],["s10","What turns a website name into a number address?",["The address book computers","Your keyboard","A satellite","Your printer"],"c7bde5912cde3c5ea849a97a763c4adaa02e679560dbbca5723920f1c949c338"]]},"CASES":[["k1","A ship in the middle of the ocean needs internet.","ship","e2372ff7f02fbc4d8214c828c21593553341608e7dd99468a0783beb50ef19f0","There are no cables or towers at sea."],["k2","A gamer wants the lowest delay. The computer sits right next to the router.","laptop","c46781a8919c3bb6d0b6e2e5bb4360f17171dd5b3508533e9504871fbff8f184","A cable is steady and has very low delay."],["k3","You walk across town and watch a video on your phone.","tower","c938bf5f33b0edaad1b36d5388985f766d4d6e7db1aaba6bfc5f635de97a3c84","Cell towers cover the town and follow you."],["k4","You sit on the sofa with a tablet. No cable reaches the sofa.","router","450818767ec6deebd9fff4fa4bf4beebbb7fcc0efdd49f18633660fa336a8272","Wi-Fi reaches the whole room without a cable."],["k5","A farm is 50 km from the nearest town. No cables or towers are near.","barn","0d202b78b61d7b6acc369b6f1447220584770c40e159a44afb19f23a48a401a7","Satellite works almost anywhere."],["k6","A school computer lab has 30 PCs that must work all day without dropping.","dc","a8a572c1c1dd9bb7fca3653ecaedb5138d93682a6d9e9ce68fd2f9511fbf86c3","Cables are steady and are not crowded like radio waves."],["k7","A delivery driver needs maps while driving through the city.","car","e00cb28b0f23f7f0bd155c8d87231c982b6cec288a9fc5fd5804eab1bbd2920b","Towers cover the roads, and the car keeps moving."],["k8","A smart speaker and a TV in the same house need the internet.","router","d3a19db5cd4d9fca0f242965f585d3ca9689f3a8ec9f77618ac29a2683e2603b","They are in one house and need no cable."],["k9","A research station in Antarctica is far from every town.","house","2d4edd9da91118cf0886b18cdc5fdd8eb29d98ca85151d1016edb1fd157d9b81","No cables or towers reach it."],["k10","A plane flying high above the clouds gives passengers internet.","plane","d63f3a050327fe5eb6d04cd73a90d737577917ae50448769a66c7ab10e19f2df","The plane is far from towers, so many planes use satellites."],["k11","A big office wants the fastest and steadiest link for its servers.","dc","42d51c23651b6a77905de1cc94906e74e811c15e0551f23d4cef3d5c3ca90328","Fiber cables are the fastest and steadiest."],["k12","A girl at the edge of town sends a photo from her phone in the park.","tower","dd26e81b3ed089789c77b7cf24def915bd3b500d35b4e9e5fa414ebb08ff8979","The park is within reach of a cell tower."]],"CL":[["c2-Wired",["You plug a cable into the back of your computer.","Light travels through a thin glass fiber under the street."],"01c066ca80312da5075ef60aa30863bca9100f979898a6085ccbc6e1708149ba"],["c2-Wi-Fi",["Your laptop talks by radio to a box in the corner of the room.","The signal only reaches a few rooms away from the router."],"db31e3aa5c9aa76f6390798b2070d90e42be2dca828498ddb550ea59c90c36e0"],["c2-Cellular",["Your phone talks to a tall tower, even when you walk across town.","One tall tower covers many streets at once."],"802daf3aec2100eeb6183c7c3e754b512f672ac90062e3568d906f0dc28cc1df"],["c2-Satellite",["The signal goes up to something flying above the Earth.","A ship in the middle of the ocean can use it."],"9a5990a0887192f23b2b552ec55880bd70ebc1a4cf4d329883293ff6c3105aba"]],"HOPS":[["h1","Moon base to the ground station on Earth: 384,000 km","1b6e9d7a32b6fa7afc6d74277b390e40901f1c212228824e9ca5c1be13bf112f"],["h2","Ground station to the city data center: 20 km","cd2624d26d75902f61b44dc255a5d742c982bcf153a6b7319566a4c65ed5dccb"]],"HOP3":[["h3a","The data center to YOUR laptop on the sofa, with the router in the corner","afed723d6ed161d975783a5dca423464025711e91c343fa2e7697a34a41cb27b"],["h3b","The data center to YOUR phone while you walk down the street","2e8b36757bae9d47f64b9d70fb4d66e01522972e519efae628ddb47c7174dfca"],["h3c","The data center to YOUR gaming PC, right next to the router with a cable","5861af7391481e8671b0e460ba2dbc33bccd181844f180b595938414f6cdde84"]],"SALT":"k4-9QzL"};
+var QB=DATA.QB;
+
+
+/* ---------- pictures ---------- */
+var W='viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"';
+var I={
+laptop:'<svg '+W+'><rect x="18" y="8" width="64" height="44" rx="4" fill="#1F2722" stroke="#EDF2EA" stroke-width="3"/><rect x="24" y="14" width="52" height="32" fill="#5AA9FF"/><path d="M6 58h88l-9 12H15z" fill="#9AA79A"/></svg>',
+router:'<svg '+W+'><path class="wf" d="M38 20q12-12 24 0" stroke="#76B900" fill="none" stroke-width="3"/><path class="wf b" d="M43 27q7-7 14 0" stroke="#76B900" fill="none" stroke-width="3"/><path d="M28 46V30M72 46V30" stroke="#EDF2EA" stroke-width="4"/><rect x="10" y="46" width="80" height="24" rx="6" fill="#1F2722" stroke="#EDF2EA" stroke-width="3"/><circle class="led" cx="28" cy="58" r="3.5" fill="#76B900"/><circle class="led b" cx="40" cy="58" r="3.5" fill="#FFD166"/></svg>',
+cable:'<svg '+W+'><rect y="38" width="100" height="42" fill="#1b4a7a"/><path d="M0 38q12-8 25 0t25 0 25 0 25 0" fill="none" stroke="#5AA9FF" stroke-width="3"/><path d="M6 62h88" stroke="#FFD166" stroke-width="7" stroke-linecap="round" opacity=".35"/><path class="flow" d="M6 62h88" stroke="#FFD166" stroke-width="7"/><path d="M0 20h22l10 18" stroke="#9AA79A" stroke-width="3" fill="none"/></svg>',
+dc:'<svg '+W+'><rect x="14" y="8" width="72" height="66" fill="#1F2722" stroke="#EDF2EA" stroke-width="3"/><g fill="#0A0D0B" stroke="#5b6a5d"><rect x="22" y="16" width="56" height="12"/><rect x="22" y="33" width="56" height="12"/><rect x="22" y="50" width="56" height="12"/></g><g fill="#76B900"><circle class="led" cx="30" cy="22" r="2.5"/><circle class="led b" cx="30" cy="39" r="2.5"/><circle class="led" cx="30" cy="56" r="2.5"/></g></svg>',
+house:function(n){return '<svg '+W+'><polygon points="50,6 94,36 6,36" fill="#FF6B6B"/><rect x="14" y="36" width="72" height="38" fill="#1F2722" stroke="#EDF2EA" stroke-width="3"/><text x="50" y="64" text-anchor="middle" font-size="26" font-weight="700" fill="#FFD166" font-family="monospace">'+n+'</text></svg>'},
+lock:'<svg class="wig" '+W+'><path d="M34 38v-10a16 16 0 0 1 32 0v10" fill="none" stroke="#FFD166" stroke-width="8"/><rect x="24" y="38" width="52" height="36" rx="6" fill="#FFD166"/><circle cx="50" cy="54" r="5" fill="#0E1210"/><rect x="48" y="56" width="4" height="10" fill="#0E1210"/></svg>',
+env:'<svg '+W+'><rect x="8" y="18" width="84" height="52" rx="4" fill="#EDF2EA"/><path d="M8 20l42 30 42-30" fill="none" stroke="#5b6a5d" stroke-width="3"/></svg>',
+spy:'<svg class="wig" '+W+'><path d="M28 30h44l-7-20H35z" fill="#EDF2EA"/><rect x="22" y="28" width="56" height="6" fill="#EDF2EA"/><circle cx="50" cy="52" r="20" fill="#9AA79A"/><rect x="32" y="46" width="15" height="8" rx="3" fill="#0E1210"/><rect x="53" y="46" width="15" height="8" rx="3" fill="#0E1210"/><text x="50" y="72" text-anchor="middle" font-size="16" font-weight="700" fill="#FF6B6B" font-family="monospace">???</text></svg>',
+pk:function(n,c){return '<svg class="hop" style="animation-delay:-'+(n*.25)+'s" '+W+'><rect x="14" y="14" width="72" height="52" rx="8" fill="'+c+'"/><text x="50" y="49" text-anchor="middle" font-size="30" font-weight="700" fill="#0E1210" font-family="monospace">'+n+'</text></svg>'},
+cloud:'<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M22 46a14 14 0 0 1 4-27 18 18 0 0 1 34 2 12 12 0 0 1 2 25z" fill="#6b7a8e"/><path class="bolt" d="M44 44l-8 16h10l-6 16" stroke="#FFD166" stroke-width="5" fill="none"/></svg>'};
+function F(svg,t){return '<div class="fig">'+svg+t+'</div>'}
+function SC(){return '<div class="scene">'+[].slice.call(arguments).join('')+'</div>'}
+var AR='<div class="arr">→</div>';
+
+I.moon='<svg '+W+'><circle cx="50" cy="40" r="32" fill="#D8DEE9"/><circle cx="38" cy="30" r="6" fill="#B4BCCB"/><circle cx="60" cy="46" r="8" fill="#B4BCCB"/><circle cx="42" cy="54" r="4" fill="#B4BCCB"/></svg>';
+I.scroll='<svg '+W+'><rect x="14" y="14" width="72" height="52" fill="#E8D8A8"/><rect x="8" y="10" width="10" height="60" rx="5" fill="#b79a4a"/><rect x="82" y="10" width="10" height="60" rx="5" fill="#b79a4a"/><path d="M26 28h48M26 40h48M26 52h34" stroke="#8a7336" stroke-width="3"/></svg>';
+I.earth='<svg '+W+'><circle cx="50" cy="40" r="32" fill="#2a6fd6"/><path d="M34 26q10-6 16 2t-2 12-14 2-8-10z" fill="#3fa34d"/><path d="M58 44q10-2 12 8t-8 8-8-8z" fill="#3fa34d"/></svg>';
+I.sat='<svg '+W+'><rect x="38" y="26" width="24" height="28" rx="3" fill="#C9CED8" stroke="#EDF2EA" stroke-width="2"/><rect x="6" y="30" width="26" height="20" fill="#5AA9FF" stroke="#EDF2EA" stroke-width="2"/><rect x="68" y="30" width="26" height="20" fill="#5AA9FF" stroke="#EDF2EA" stroke-width="2"/><path d="M50 26v-10" stroke="#EDF2EA" stroke-width="3"/><circle class="led" cx="50" cy="14" r="4" fill="#FFD166"/></svg>';
+I.watch='<svg '+W+'><rect x="44" y="6" width="12" height="8" fill="#EDF2EA"/><circle cx="50" cy="44" r="28" fill="#1F2722" stroke="#EDF2EA" stroke-width="4"/><path d="M50 44V26" stroke="#FFD166" stroke-width="4"/><path d="M50 44l14 8" stroke="#5AA9FF" stroke-width="4"/></svg>';
+I.rocket='<svg '+W+'><path d="M50 6c14 12 18 30 14 46H36C32 36 36 18 50 6z" fill="#EDF2EA"/><circle cx="50" cy="30" r="7" fill="#5AA9FF"/><path d="M36 52L24 66l14-4zM64 52l12 14-14-4z" fill="#FF6B6B"/><path d="M44 54h12l-6 16z" fill="#FFD166"/></svg>';
+I.astro='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="16" y="56" width="16" height="12" rx="6" fill="#EDF2EA"/><rect x="68" y="56" width="16" height="12" rx="6" fill="#EDF2EA"/><rect x="30" y="52" width="40" height="38" rx="12" fill="#EDF2EA"/><rect x="42" y="64" width="16" height="10" rx="3" fill="#76B900"/><circle cx="50" cy="36" r="24" fill="#EDF2EA"/><rect x="34" y="26" width="32" height="22" rx="10" fill="#1b2a4a"/><circle cx="43" cy="34" r="3" fill="#fff" opacity=".7"/></svg>';
+function inn(x){return x.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}
+function FIN(){var cf='';var cols=['#FF6B6B','#FFD166','#76B900','#5AA9FF','#C08CFF'];
+ for(var i=0;i<26;i++)cf+='<rect class="cf" x="'+(14+i*26)+'" y="0" width="8" height="12" fill="'+cols[i%5]+'" style="animation-delay:-'+((i*37)%26/10)+'s"/>';
+ return '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="The Moon base is saved" style="border-radius:14px;background:#0A0F1E"><ellipse cx="350" cy="205" rx="420" ry="60" fill="#B4BCCB"/><path d="M290 150a60 60 0 0 1 120 0z" fill="#76B900" stroke="#EDF2EA" stroke-width="3"/><rect x="332" y="120" width="36" height="30" fill="#0E1210"/><path d="M470 150V80" stroke="#EDF2EA" stroke-width="4"/><path d="M470 80l36 12-36 12z" fill="#FFD166"/><svg x="170" y="70" width="110" height="110" viewBox="0 0 100 100" class="bobsvg">'+inn(I.astro)+'</svg>'+cf+'<text x="350" y="40" text-anchor="middle" font-size="26" font-weight="700" fill="#FFD166" font-family="Fredoka,sans-serif">Moon saved!</text></svg>'}
+(function(){var h=$('#hero');
+ h.innerHTML='<svg viewBox="0 0 700 150" width="100%" role="img" aria-label="A packet flies from Earth to the Moon base" style="border-radius:14px;background:#0A0F1E;border:2px solid var(--line);display:block"><g fill="#fff"><circle class="led" cx="60" cy="20" r="1.5"/><circle class="led b" cx="180" cy="120" r="1.5"/><circle class="led" cx="420" cy="24" r="2"/><circle class="led b" cx="520" cy="130" r="1.5"/><circle class="led" cx="650" cy="30" r="1.5"/><circle class="led b" cx="300" cy="136" r="1.5"/></g><svg x="14" y="28" width="120" height="96" viewBox="0 0 100 80">'+inn(I.earth)+'</svg><svg x="560" y="22" width="130" height="104" viewBox="0 0 100 80">'+inn(I.moon)+'</svg><path d="M640 54a14 14 0 0 1 28 0z" fill="#76B900"/><path id="pth" d="M110 78 Q330 -20 590 70" stroke="#5AA9FF" stroke-width="3" fill="none" class="flow"/><svg x="290" y="14" width="80" height="64" viewBox="0 0 100 80" class="bobsvg">'+inn(I.sat)+'</svg><circle r="8" fill="#FFD166" stroke="#fff" stroke-width="2"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#pth"/></animateMotion></circle><text x="350" y="146" text-anchor="middle" font-size="12" fill="#9AA79A" font-family="Nunito Sans,sans-serif">your message</text></svg>'})();
+
+function think(box,t,cb,r){var d=el('div','think');d.appendChild(el('h3',null,'Read and think'));
+ var rd=el('div','read');rd.style.cssText='flex-direction:row;align-items:center;gap:14px';
+ if(t.ico){var tic=el('div','ti');tic.innerHTML=ico(t.ico);tic.querySelector('svg').style.cssText='width:84px;height:68px';rd.appendChild(tic)}
+ var p=el('p');p.innerHTML=t.read;rd.appendChild(p);d.appendChild(rd);
+ mcset(d,t.q,r,function(x){cb(x)},'Read the text above.');box.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'})}
+/* extra icons */
+I.tower='<svg '+W+'><path d="M50 10L36 72h28z" fill="none" stroke="#EDF2EA" stroke-width="4"/><path d="M42 40h16M38 56h24" stroke="#EDF2EA" stroke-width="3"/><circle class="led" cx="50" cy="10" r="4" fill="#FF6B6B"/><path class="wf" d="M32 14q-8 8 0 16M68 14q8 8 0 16" stroke="#76B900" stroke-width="3" fill="none"/></svg>';
+I.ship='<svg '+W+'><path d="M10 50h80l-10 16H22z" fill="#FF6B6B"/><rect x="30" y="32" width="36" height="18" fill="#EDF2EA"/><rect x="40" y="20" width="16" height="12" fill="#C9CED8"/><path d="M0 70q12-8 25 0t25 0 25 0 25 0" stroke="#5AA9FF" stroke-width="3" fill="none"/></svg>';
+I.barn='<svg '+W+'><path d="M14 40L50 12l36 28v32H14z" fill="#B5412F"/><rect x="38" y="46" width="24" height="26" fill="#EDF2EA"/><path d="M38 46l24 26M62 46L38 72" stroke="#B5412F" stroke-width="3"/></svg>';
+I.car='<svg '+W+'><path d="M16 50l10-18h36l14 18z" fill="#5AA9FF"/><rect x="6" y="48" width="88" height="16" rx="5" fill="#5AA9FF"/><circle cx="28" cy="66" r="8" fill="#1F2722" stroke="#EDF2EA" stroke-width="3"/><circle cx="72" cy="66" r="8" fill="#1F2722" stroke="#EDF2EA" stroke-width="3"/></svg>';
+I.plane='<svg '+W+'><path d="M8 44l78-10-6 8 6 8-78-6z" fill="#EDF2EA"/><path d="M40 40l-14-26h10l20 24z" fill="#C9CED8"/><path d="M40 46l-14 26h10l20-22z" fill="#C9CED8"/></svg>';
+var CK={Wired:'cable','Wi-Fi':'router',Cellular:'tower',Satellite:'sat'};
+
+/* ---------- Level 1 ---------- */
+LV.push({tag:'Level 1',title:'Four ways to connect',intro:'Read the case file. Then answer 5 questions. The answers are all in the text. If you are wrong, read again.',
+hints:['The answer is in the case file. Find the key word from the question.','Read the part about that connection once more.'],
+build:function(box,win,r){
+ var rd=el('div','read');
+ ['Your device gets on the internet in one of four main ways.',
+  '<b>Wired</b>: a cable (Ethernet or fiber) goes from the wall to your computer. It is usually the fastest and steadiest. But you have to plug in, so you cannot move around.',
+  '<b>Wi-Fi</b>: radio waves carry the signal between your device and a <b>router</b>, the box in your home or school. The range is short, only a few rooms. The router itself is connected to the internet by a cable.',
+  '<b>Cellular</b> (4G and 5G): radio waves travel between your phone and a tall <b>cell tower</b>. One tower covers a big area, a few kilometers wide. The towers are connected to the internet by cables.',
+  '<b>Satellite</b>: radio waves travel up to a satellite flying far above Earth and back down to a ground station. It works almost anywhere, even on a ship at sea. Very high satellites (36,000 km up) are slow to answer: about half a second.'].forEach(function(t){var p=el('p');p.innerHTML=t;rd.appendChild(p)});
+ box.appendChild(rd);
+ mcset(box,QB.brief,r,function(x){win(x)},'Read the case file again.')}});
+
+/* ---------- Level 2: match clues ---------- */
+LV.push({tag:'Level 2',title:'Match the clues',intro:'Each clue describes one way to connect. Tap the connection that fits the clue.',
+hints:['Radio or cable? Cable means Wired. Radio means one of the other three.','A few rooms is Wi-Fi. A whole town is Cellular. Above the Earth is Satellite.'],
+build:function(box,win,r){
+ var g=Gate(r),ok=0,msg=el('p','msg');
+ shR(r,DATA.CL).forEach(function(c,ci){var clue=c[1][Math.floor(r()*2)],row=el('div','qq');row.appendChild(el('p',null,(ci+1)+'. '+clue));var fixed=false,bx=el('div','row');
+  shR(r,['Wired','Wi-Fi','Cellular','Satellite']).forEach(function(n){var b=el('button','tile',n);var ic=el('div','ti');ic.innerHTML=I[CK[n]];b.insertBefore(ic,b.firstChild);b.style.minWidth='110px';
+   b.addEventListener('click',function(){if(fixed)return;
+    if(sha(c[0]+'|'+n+'|'+SALT)===c[2]){fixed=true;b.classList.add('used');row.classList.add('ok');ok++;msg.className='msg good';msg.textContent=ok+' of 4 solved.';if(ok===4)g.finish(function(x){win(x)})}
+    else{b.disabled=true;msg.className='msg bad';msg.textContent='Not that one. Read the clue again.';g.wrong()}});bx.appendChild(b)});
+  row.appendChild(bx);box.appendChild(row)});
+ box.appendChild(msg);g.mount(box)}});
+
+/* ---------- Level 3: delay lab ---------- */
+LV.push({tag:'Level 3',title:'The delay lab',intro:'A satellite flies at some height above Earth. The signal goes up, comes down, and the answer goes back. Move the slider and watch the delay.',
+hints:['A higher satellite means a longer delay.','The preset buttons only jump for you. The checks need YOU to drag the slider.','For a very short delay, slide the satellite close to Earth.'],
+build:function(box,win,r){
+ var T1=[10,15,20,30][Math.floor(r()*4)],T2=[300,350,400,450][Math.floor(r()*4)],sticky=[false,false,false],g=Gate(r),qd=false;
+ var ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 400 200');svg.setAttribute('width','100%');svg.style.cssText='max-width:520px;background:#0A0F1E;border-radius:12px';svg.setAttribute('role','img');svg.setAttribute('aria-label','A satellite above the Earth');
+ svg.innerHTML='<circle cx="200" cy="330" r="190" fill="#2a6fd6"/><path d="M110 150q40-20 70 0t60-8" fill="#3fa34d"/><svg id="satg" x="170" y="20" width="60" height="48" viewBox="0 0 100 80"></svg>';
+ var satg=svg.querySelector('#satg');satg.innerHTML=inn(I.sat);
+ var out=el('p','big','0 ms'),hk=el('p','sub');
+ var fl=el('div');fl.style.cssText='display:flex;flex-direction:column;gap:6px;max-width:520px;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px';
+ fl.appendChild(el('p',null,'What would it feel like?'));fl.firstChild.style.fontWeight='700';
+ var FK=['game','voice','page'],fe={};FK.forEach(function(k){var p=el('p');p.style.margin='0';fl.appendChild(p);fe[k]=p});
+ function feel(d){var g,v,w;
+  if(d<50){g='Game: smooth. You press jump and it jumps right away.';v='Talking: like sitting in the same room.';w='Web page: opens right away.'}
+  else if(d<150){g='Game: fine. You hardly notice the wait.';v='Talking: normal, like a regular phone call.';w='Web page: opens fast.'}
+  else if(d<400){g='Game: laggy. You press jump and the hero jumps a bit late. Other players hit you first.';v='Talking: a small pause after every sentence. You start to talk over each other.';w='Web page: opens, with a short wait.'}
+  else{g='Game: unplayable. You jump and the hero lands before it even starts. You lose.';v='Talking: you say "Hello?", wait half a second, then both talk at once. Very awkward.';w='Web page: you wait, but once loaded it reads fine. A movie download does not care either.'}
+  fe.game.textContent=g;fe.voice.textContent=v;fe.page.textContent=w}
+ var sl=document.createElement('input');sl.type='range';sl.min=300;sl.max=40000;sl.step=50;sl.value=20000;sl.style.cssText='width:100%;max-width:520px;accent-color:#76B900';sl.setAttribute('aria-label','Satellite height in kilometers');
+ var row=el('div','row'),b1=el('button','btn','Low orbit (550 km)'),b2=el('button','btn','High orbit (35,786 km)');row.appendChild(b1);row.appendChild(b2);
+ var ml=el('div');ml.style.cssText='display:flex;flex-direction:column;gap:8px';
+ var MS=['Drag the slider until the delay is UNDER '+T1+' ms and read the game line','Drag the slider until the delay is between 150 and 400 ms and read the game line','Drag the slider until the delay is OVER '+T2+' ms and read the game line'],items=MS.map(function(x){var m=el('div','ms');m.appendChild(el('i'));m.appendChild(el('span',null,x));ml.appendChild(m);return m});
+ function upd(user){var h=+sl.value,d=Math.round(4*h/299.792);out.textContent='Delay: '+d+' ms';hk.textContent='Height: '+h.toLocaleString()+' km. About '+(d/1000).toFixed(2)+' seconds for the signal alone.';
+  satg.setAttribute('y',String(150-(h/40000)*135));feel(d);
+  if(user===true){if(d<T1)sticky[0]=true;if(d>=150&&d<=400)sticky[1]=true;if(d>T2)sticky[2]=true}
+  sticky.forEach(function(v,i){items[i].classList.toggle('done',v)});
+  if(sticky.every(Boolean)&&!qd){qd=true;ask()}}
+ function ask(){var h=el('p','sub','Now think about what you saw.');box.insertBefore(h,g.msg);
+  var q=QB.delay[0];var d=mcq(box,q,r,function(){g.finish(function(x){win(x)})},function(){g.wrong()},'');box.insertBefore(d,g.msg)}
+ sl.addEventListener('input',function(){upd(true)});
+ b1.addEventListener('click',function(){sl.value=550;upd(false)});b2.addEventListener('click',function(){sl.value=35786;upd(false)});
+ box.appendChild(svg);box.appendChild(out);box.appendChild(hk);box.appendChild(fl);box.appendChild(sl);box.appendChild(row);box.appendChild(ml);g.mount(box);upd(false)}});
+
+/* ---------- Level 4: detective cases ---------- */
+LV.push({tag:'Level 4',title:'Detective cases',intro:'Six cases need the best connection. Read each case and choose one. When you are right, you will see why.',
+hints:['No cables and no towers? Think Satellite.','Moving around town? Think Cellular.','Fixed in one place and needs to be steady? Think Wired. Inside a house with no cable? Think Wi-Fi.'],
+build:function(box,win,r){
+ var g=Gate(r),cs=shR(r,DATA.CASES).slice(0,6),ok=0,msg=el('p','msg');
+ cs.forEach(function(c,i){var q=[c[0],c[1],['Wired','Wi-Fi','Cellular','Satellite'],c[3]];
+  var d=mcq(box,q,r,function(dd){ok++;dd.appendChild(el('p','sub','Because: '+c[4]));msg.className='msg good';msg.textContent=ok+' of 6 solved.';if(ok===6)g.finish(function(x){win(x)})},function(){msg.className='msg bad';msg.textContent='Not that one. Think about where the person is.';g.wrong()},(i+1)+'. ');
+  var ic=el('div','ti');ic.innerHTML=I[c[2]];d.insertBefore(ic,d.firstChild)});
+ box.appendChild(msg);g.mount(box)}});
+
+/* ---------- Level 5: the Moon link ---------- */
+LV.push({tag:'Level 5',title:'Link the Moon base',intro:'A message travels from the Moon base to your device in 3 hops. Choose the best connection for each hop. Remember: a radio signal takes about 1.3 seconds to reach the Moon.',
+hints:['Cables cannot reach the Moon. What flies above?','A short trip of 20 km between two buildings can use a strong, steady cable.','For the last hop, check where YOUR device is.'],
+build:function(box,win,r){
+ var g=Gate(r),hops=DATA.HOPS.concat([DATA.HOP3[Math.floor(r()*3)]]),ok=0,msg=el('p','msg');
+ hops.forEach(function(hp,i){var row=el('div','qq');row.appendChild(el('p',null,'Hop '+(i+1)+': '+hp[1]));
+  var sel=document.createElement('select');sel.setAttribute('aria-label','Connection for hop '+(i+1));
+  ['Choose…','Wired','Wi-Fi','Cellular','Satellite'].forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o;sel.appendChild(op)});
+  sel.addEventListener('change',function(){var v=sel.value;if(v==='Choose…')return;
+   if(sha(hp[0]+'|'+v+'|'+SALT)===hp[2]){sel.disabled=true;row.classList.add('ok');ok++;msg.className='msg good';msg.textContent=ok+' of 3 hops linked.';if(ok===3)g.finish(function(x){win(x)})}
+   else{msg.className='msg bad';msg.textContent='That link does not fit hop '+(i+1)+'. Try another.';sel.value='Choose…';g.wrong()}});
+  row.appendChild(sel);box.appendChild(row)});
+ box.appendChild(msg);g.mount(box)}});
+
+/* ---------- Level 6: follow the address ---------- */
+LV.push({tag:'Level 6',title:'Follow the address',intro:'You type a website name. Follow what happens, step by step. Tap the steps in the right order.',
+hints:['First you type. Then your device needs a number address.','The answer comes back in packets, just like in class 3.'],
+build:function(box,win,r){
+ var SITES=['moon.base','red.planet','star.port','rocket.fan','crater.club','comet.news'],site=SITES[Math.floor(r()*6)],num=10+Math.floor(r()*200),addr='192.0.2.'+num;
+ var steps=['You type <b>'+site+'</b> in the browser.','Your device asks the <b>address book</b> computers: what is the number address of '+site+'?','The address book answers: <b>'+addr+'</b>.','Your device sends a request to '+addr+', in packets.','The server sends the page back, in packets.'],next=0;
+ var g=Gate(r),msg=el('p','msg'),row=el('div');row.style.cssText='display:flex;flex-direction:column;gap:8px';
+ shR(r,[0,1,2,3,4]).forEach(function(k){var b=el('button','tile');b.innerHTML=steps[k];b.style.width='100%';
+  b.addEventListener('click',function(){if(b.classList.contains('used'))return;
+   if(k!==next){msg.className='msg bad';msg.textContent='Not yet. What happens just before?';g.wrong();return}
+   b.classList.add('used');next++;msg.className='msg good';msg.textContent='';
+   if(next===5){asking()}});row.appendChild(b)});
+ box.appendChild(row);box.appendChild(msg);g.mount(box);
+ function asking(){var d=el('div','think');d.appendChild(el('p',null,'Last question: type the number address the address book gave you.'));var rr=el('div','row'),inp=el('input');inp.type='text';inp.style.width='min(100%,220px)';inp.setAttribute('aria-label','Number address');var bb=el('button','btn go','Check');rr.appendChild(inp);rr.appendChild(bb);d.appendChild(rr);var m2=el('p','msg');d.appendChild(m2);box.insertBefore(d,g.msg);
+  bb.addEventListener('click',function(){var v=inp.value.trim();if(!v){m2.className='msg bad';m2.textContent='Type the address first.';return}
+   if(v===addr){inp.disabled=true;bb.disabled=true;m2.className='msg good';m2.textContent='Yes. '+addr+' is where '+site+' lives.';g.finish(function(x){win(x)})}
+   else{m2.className='msg bad';m2.textContent='Not that one. Look at step 3.';g.wrong()}})}}});
+
+/* ---------- Level 7: the scroll ---------- */
+I.moon='<svg '+W+'><circle cx="50" cy="40" r="32" fill="#D8DEE9"/><circle cx="38" cy="30" r="6" fill="#B4BCCB"/><circle cx="60" cy="46" r="8" fill="#B4BCCB"/><circle cx="42" cy="54" r="4" fill="#B4BCCB"/></svg>';
+I.scroll='<svg '+W+'><rect x="14" y="14" width="72" height="52" fill="#E8D8A8"/><rect x="8" y="10" width="10" height="60" rx="5" fill="#b79a4a"/><rect x="82" y="10" width="10" height="60" rx="5" fill="#b79a4a"/><path d="M26 28h48M26 40h48M26 52h34" stroke="#8a7336" stroke-width="3"/></svg>';
+LV.push({tag:'Level 7',title:'The scroll on the Moon',intro:'The Moon base lost its connection! You find an old scroll. Open it.',
+hints:['Think about what you learned in each case.','A wrong answer adds one more question and locks that question for a while. Fewer mistakes means a bonus for your team.'],
+build:function(box,win,r){
+ var sc=el('div','scrl');sc.textContent='To bring the Moon base back online, answer all 10 questions. Every right answer gives the base more power.';box.appendChild(sc);
+ var mt=el('div','meter'),bar=el('i');mt.appendChild(bar);box.appendChild(mt);var cnt=el('p','sub','Moon power: 0 of 10');box.appendChild(cnt);
+ var g=Gate(r),ok=0,msg=el('p','msg');
+ shR(r,QB.scroll).forEach(function(q,i){mcq(box,q,r,function(){ok++;bar.style.width=(ok*10)+'%';cnt.textContent='Moon power: '+ok+' of 10';msg.className='msg good';msg.textContent='Right!';
+   if(ok===10){msg.textContent='';g.finish(function(x){msg.className='msg good';msg.textContent='The Moon base is back online!';win(x)})}},function(){msg.className='msg bad';msg.textContent='Not that one. The base power drops.';g.wrong()},(i+1)+'. ')});
+ box.appendChild(msg);g.mount(box)}});
+
+/* ---------- Level 8: the connection poster (mini HTML) ---------- */
+LV.push({tag:'Level 8',title:'The connection poster',intro:'New astronauts arrive at the Moon base. Make a poster for them about ONE way to connect. A web page is just text with tags. A tag is a label in angle brackets. Most tags come in pairs: an opening tag and a closing tag with a slash, like <b>bold</b>.',
+hints:['The poster starts with a title and one line. Change the words and watch the poster change.','Put the word between <b> and </b> to make it bold.','A picture is <img src="satellite">. You can also use wifi, cable or tower.'],
+build:function(box,win,r){
+ var t=el('table','ipt'),th=el('tr');['Tag','What it does'].forEach(function(x){th.appendChild(el('th',null,x))});t.appendChild(th);
+ [['<h1>…</h1>','a big title'],['<p>…</p>','a paragraph'],['<b>…</b>','bold text'],['<i>…</i>','slanted text'],['<br>','a new line (no closing tag)'],['<img src="satellite">','a picture: wifi, cable, tower or satellite']].forEach(function(rw){var tr=el('tr');tr.appendChild(el('td',null,rw[0]));tr.appendChild(el('td',null,rw[1]));t.appendChild(tr)});
+ box.appendChild(t);
+ var ed=el('div','edit'),ta=document.createElement('textarea');ta.setAttribute('aria-label','Your HTML');ta.spellcheck=false;
+ ta.value='<h1>Satellite internet</h1>\n<p>Write one thing about it here.</p>';
+ var pv=el('div','pv');pv.setAttribute('aria-label','Your poster');ed.appendChild(ta);ed.appendChild(pv);box.appendChild(ed);
+ var note=el('p','sub'),ml=el('div');ml.style.cssText='display:flex;flex-direction:column;gap:8px';
+ var MS=['Write a title with <h1>','Make a word bold with <b>','Add a picture of the connection: <img src="…">','Write 2 paragraphs with <p>, at least 12 words in all'],items=MS.map(function(x){var m=el('div','ms');m.appendChild(el('i'));m.appendChild(el('span',null,x));ml.appendChild(m);return m}),sticky=[false,false,false,false];
+ box.appendChild(ml);box.appendChild(note);
+ var pub=el('button','btn go','Publish my poster'),msg=el('p','msg');box.appendChild(pub);box.appendChild(msg);
+ var OK={H1:1,P:1,B:1,I:1,BR:1,IMG:1},PICS={wifi:I.router,cable:I.cable,tower:I.tower,satellite:I.sat};
+ function upd(){pv.textContent='';var doc=new DOMParser().parseFromString('<body>'+ta.value+'</body>','text/html'),ign={},h1t='',hasB=false,pic=false,pc=0,words=0;
+  function walk(n,out){n.childNodes.forEach(function(ch){
+   if(ch.nodeType===3){out.appendChild(document.createTextNode(ch.nodeValue))}
+   else if(ch.nodeType===1){var tg=ch.tagName;
+    if(OK[tg]){
+     if(tg==='IMG'){var k=(ch.getAttribute('src')||'').toLowerCase().replace(/\.(png|jpg)$/,'');if(PICS[k]){var d=document.createElement('div');d.innerHTML=PICS[k];out.appendChild(d);pic=true}else{out.appendChild(document.createTextNode('[picture not found: use wifi, cable, tower or satellite]'))}}
+     else{var e=document.createElement(tg.toLowerCase());walk(ch,e);out.appendChild(e);var tx=ch.textContent.trim();
+      if(tg==='H1'&&tx&&!h1t)h1t=tx;if(tg==='B'&&tx)hasB=true;if(tg==='P'&&tx){pc++;words+=tx.split(/\s+/).length}}}
+    else{if(tg!=='SCRIPT'&&tg!=='STYLE'){ign[tg.toLowerCase()]=1;walk(ch,out)}}}})}
+  walk(doc.body,pv);
+  var ig=Object.keys(ign);note.textContent=ig.length?'Ignored tags (not in our list): '+ig.map(function(x){return '<'+x+'>'}).join(' '):'';
+  var ok=[!!h1t,hasB,pic,pc>=2&&words>=12];ok.forEach(function(v,i){if(v)sticky[i]=true;items[i].classList.toggle('done',sticky[i])});
+  upd.h1=h1t;upd.all=sticky.every(Boolean)}
+ ta.addEventListener('input',upd);upd();
+ pub.addEventListener('click',function(){if(!upd.all){msg.className='msg bad';msg.textContent='Finish all four missions first.';return}
+  pub.disabled=true;ta.disabled=true;msg.className='msg good';msg.textContent='Poster published! The new astronauts will love it.';win((upd.h1||'').slice(0,24))})}});
+
+/* ---------- Level 9: summary and signature ---------- */
+LV.push({tag:'Level 9',title:'Study summary and signature',intro:'Last step. Read the summary of today\'s class. It is what the exam will ask about. Then sign to say you read it.',
+hints:['Read all 9 points, then tick the box.','Type your first name as you wrote it at the start, then press Sign.'],
+build:function(box,win,r){
+ var pts=['There are four main ways to connect to the internet: <b>wired</b>, <b>Wi-Fi</b>, <b>cellular</b> and <b>satellite</b>.',
+  '<b>Wired</b> uses a cable. It is the fastest and steadiest, but it stays in one place.',
+  '<b>Wi-Fi</b> uses radio waves between your device and a router, for only a few rooms. The router connects to the internet by a cable.',
+  '<b>Cellular</b> uses radio waves to a cell tower. One tower covers a town, and the connection follows you.',
+  '<b>Satellite</b> uses radio waves to a satellite, so it works almost anywhere, even at sea. It has a longer delay: very high satellites need about half a second.',
+  '<b>Delay</b> (ping) is the time a small message needs to go and come back. The farther it travels, the longer it takes.',
+  '<b>No connection is best for everything.</b> One message often uses several links in a row, for example satellite, then cable, then Wi-Fi.',
+  'Websites have <b>names</b>, but computers use <b>number addresses</b>. The address book computers (DNS) turn names into numbers.',
+  'A <b>web page</b> is text with <b>tags</b> in angle brackets, like &lt;h1&gt; for a title, &lt;p&gt; for a paragraph and &lt;b&gt; for bold. Most tags come in pairs and the closing tag has a slash.'];
+ var rd=el('div','read');pts.forEach(function(t,i){var p=el('p');p.innerHTML=(i+1)+'. '+t;rd.appendChild(p)});box.appendChild(rd);
+ box.appendChild(el('p','sub','Exam hints: which connection fits which place and why, why satellites have more delay, what delay means, and what the address book does.'));
+ var lab=document.createElement('label');lab.className='notl';lab.style.fontSize='16px';var cb=document.createElement('input');cb.type='checkbox';lab.appendChild(cb);lab.appendChild(document.createTextNode(' I read the whole summary and I will study it for the exam.'));box.appendChild(lab);
+ var row=el('div','row'),inp=el('input');inp.type='text';inp.maxLength=20;inp.placeholder='Your first name';inp.style.width='min(100%,240px)';inp.setAttribute('aria-label','Sign with your first name');var sb=el('button','btn go','Sign');row.appendChild(inp);row.appendChild(sb);box.appendChild(row);
+ var msg=el('p','msg');box.appendChild(msg);
+ sb.addEventListener('click',function(){var v=inp.value.trim().toLowerCase();
+  if(!cb.checked){msg.className='msg bad';msg.textContent='Tick the box first to say you read it.';return}
+  if(!v||v.indexOf(NAME.toLowerCase())!==0){msg.className='msg bad';msg.textContent='Type your first name, the same as at the start.';return}
+  var dt=new Date().toISOString().slice(0,10);sb.disabled=true;inp.disabled=true;cb.disabled=true;
+  var sg=el('div','res');sg.appendChild(el('small',null,'Signed'));sg.appendChild(document.createTextNode(NAME+' read the summary on '+dt));box.appendChild(sg);
+  msg.className='msg good';msg.textContent='Signed. Keep this summary to study for the exam.';win('signed '+dt)})}});
+
+/* ---------- Level 10: revise last class ---------- */
+LV.push({tag:'Level 10',title:'Revise last class',intro:'Last class was about how a message travels: packets, routers and locks. Answer 3 questions to show what you remember.',
+hints:['Think about the packets game: one packet got lost. What happened to the others?','Think about the storm level. Routers choose the road.','Think about the spy: who could look at your message on the way?'],
+build:function(box,win,r){
+ mcset(box,QB.revise,r,function(x){win(x)},'Think about last class.')}});
+
+var ICO=['cable','tower','watch','ship','sat','router','moon','laptop','scroll','lock'];
+function ico(k){var v=I[k];return typeof v==='function'?v(7):v}
+var CAP=['Four ways to connect. Read first, then answer!','Match each clue to its connection.','Radio waves are fast, but space is big!','Every place needs the right connection.','One message, many different links.','Names are for people. Numbers are for computers.','Last case! Bring the Moon base back online.','Make a poster. Tags are just labels!','Almost there. Read the summary and sign it!','Final check! What do you remember from last class?'];
+CAP.forEach(function(c,i){LV[i].cap=c});
+LV[0].art=function(){return SC(F(I.cable,'wired'),F(I.router,'Wi-Fi'),F(I.tower,'cellular'),F(I.sat,'satellite'))};
+LV[2].art=function(){return SC(F(I.laptop,'you'),AR,F(I.sat,'satellite'),AR,F(I.dc,'ground station'))};
+LV[3].art=function(){return SC(F(I.ship,'ship'),F(I.barn,'farm'),F(I.car,'car'),F(I.plane,'plane'))};
+LV[4].art=function(){return SC(F(I.moon,'Moon base'),AR,F(I.sat,'satellite'),AR,F(I.dc,'ground station'),AR,F(I.laptop,'your device'))};
+LV[5].art=function(){return SC(F(I.laptop,'you'),AR,F(I.dc,'address book'),AR,F(I.dc,'website'))};
+LV[6].art=function(){return SC(F(I.moon,'Moon base'),F(I.scroll,'an old scroll'))};
+LV[7].art=function(){return SC(F(I.sat,'satellite'),F(I.tower,'tower'),F(I.router,'wifi'),F(I.cable,'cable'))};
+LV[8].art=function(){return SC(F(I.scroll,'study summary'),F(I.watch,'for the exam'))};
+LV[9].art=function(){return SC(F(I.env,'<em>one message</em>'),'<div class="arr">✂</div>',F(I.pk(1,'#FFD166'),''),F(I.pk(2,'#76B900'),''),F(I.pk(3,'#5AA9FF'),''),AR,F(I.lock,'locked'))};
+LV[1].think={ico:'router',read:'Wi-Fi and cellular both use radio waves, the same kind of invisible waves a radio station uses. A router sends them a few rooms. A tall cell tower sends them across many streets. Radio waves are shared: the more devices use them, the slower each one gets.',q:QB.think2};
+LV[2].think={ico:'watch',read:'Radio signals travel at the speed of light, which is very fast, but space is big. The farther a signal must go, the longer the delay. A very high satellite adds about half a second. In a game, half a second means you press jump and the hero jumps late. On a call, you talk, then wait, then both talk at once. A page you only read does not mind.',q:QB.think3};
+LV[3].think={ico:'ship',read:'No connection is best for everything. Wired is fast and steady, but it stays in one place. Wi-Fi is handy at home. Cellular follows you around. Satellite reaches almost anywhere, but it costs more and has a longer delay.',q:QB.think4};
+LV[4].think={ico:'sat',read:'Your message crosses several different links in a row, for example satellite, then cable, then Wi-Fi or cellular. Each link is the best choice for its part of the trip.',q:QB.think5};
+LV[5].think={ico:'router',read:'The address book is a huge set of computers that turn names into number addresses. It is called DNS, but you do not need to remember that. Without it you would have to remember a number address for every website.',q:QB.think6};
+
+var root=$('#levels'),NS='http://www.w3.org/2000/svg',net=$('#net'),nmsg=$('#netmsg');
+var st=[];for(var q=0;q<=LV.length;q++)st.push(q===0?'open':'locked');
+function mk(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e}
+function NX(i){return 50+i*(600/LV.length)}
+function drawNet(){net.textContent='';
+ for(var i=0;i<LV.length;i++)net.appendChild(mk('line',{x1:NX(i),y1:38,x2:NX(i+1),y2:38,stroke:st[i]==='done'?'#76B900':'#3b473d','stroke-width':st[i]==='done'?5:3}));
+ for(var j=0;j<=LV.length;j++){var last=j===LV.length,s=st[j],g=mk('g',{});
+  g.appendChild(mk('circle',{cx:NX(j),cy:38,r:last?22:18,fill:s==='done'?'#76B900':(s==='open'?'#1F2722':'#171D19'),stroke:s==='open'?'#FFD166':(s==='done'?'#76B900':'#3b473d'),'stroke-width':s==='open'?4:3}));
+  var t=mk('text',{x:NX(j),y:44,'text-anchor':'middle','font-size':last?12:16,'font-weight':700,fill:s==='done'?'#0E1210':'#EDF2EA'});t.textContent=last?'Moon':String(j+1);g.appendChild(t);
+  var u=mk('text',{x:NX(j),y:82,'text-anchor':'middle','font-size':11,fill:'#9AA79A'});u.textContent=s==='done'?'done':(s==='open'?'you are here':(last?'goal':'locked'));g.appendChild(u);net.appendChild(g)}}
+function sendPacket(i,cb){
+ nmsg.className='msg';nmsg.textContent='Packet sent to '+(i+1<LV.length?'level '+(i+2):'the Moon base')+'…';
+ var p=mk('circle',{cx:NX(i),cy:38,r:9,fill:'#5AA9FF',stroke:'#fff','stroke-width':2});net.appendChild(p);
+ var t0=null,x0=NX(i),x1=NX(i+1);
+ function step(ts){if(t0===null)t0=ts;var f=Math.min(1,(ts-t0)/1100);p.setAttribute('cx',x0+(x1-x0)*f);
+  if(f<1){requestAnimationFrame(step)}else{net.removeChild(p);nmsg.className='msg good';nmsg.textContent='Packet received. '+(i+1<LV.length?'Level '+(i+2)+' is unlocked.':'Mission complete.');cb()}}
+ requestAnimationFrame(step)}
+LV.forEach(function(l,i){var c=el('section','stg locked'),h=el('h2');h.appendChild(el('small',null,l.tag));h.appendChild(document.createTextNode(l.title));
+ var body=el('div');body.style.cssText='display:flex;flex-direction:column;gap:14px';var hd=el('div');hd.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px';hd.appendChild(h);var hi=el('div','ti');hi.innerHTML=ico(ICO[i]);hi.querySelector('svg').style.cssText='width:76px;height:62px;margin:0';hd.appendChild(hi);c.appendChild(hd);c.appendChild(body);root.appendChild(c);cards.push({c:c,b:body,h:h,built:false})});
+function sha(str){var K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+ function r(n,x){return (x>>>n)|(x<<(32-n))}
+ var b=unescape(encodeURIComponent(str)),l=b.length,w=[],i,j;
+ for(i=0;i<l;i++)w[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);
+ w[l>>2]|=0x80<<(24-(l%4)*8);w[(((l+8)>>6)+1)*16-1]=l*8;
+ for(i=0;i<w.length;i++)w[i]=w[i]|0;
+ var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ for(var o=0;o<w.length;o+=16){var a=H.slice(),W=[];
+  for(j=0;j<64;j++){
+   if(j<16)W[j]=w[o+j]|0;else{var s0=r(7,W[j-15])^r(18,W[j-15])^(W[j-15]>>>3),s1=r(17,W[j-2])^r(19,W[j-2])^(W[j-2]>>>10);W[j]=(W[j-16]+s0+W[j-7]+s1)|0}
+   var S1=r(6,a[4])^r(11,a[4])^r(25,a[4]),ch=(a[4]&a[5])^(~a[4]&a[6]),t1=(a[7]+S1+ch+K[j]+W[j])|0,S0=r(2,a[0])^r(13,a[0])^r(22,a[0]),mj=(a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2]),t2=(S0+mj)|0;
+   a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]]}
+  for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}
+ return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8)}).join('')}
+var TH='c6818d0f2a35a48f817e9e61f408a60ab60f9e63f513261025fcfb06e072edfd';
+var SK='connection-lab-class4',codes={};
+try{codes=JSON.parse(localStorage.getItem(SK))||{}}catch(e){codes={}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(codes))}catch(e){}}
+
+function finale(){var f=el('section','stg pass');f.appendChild(el('h2','','Mission complete'));var fs=el('div');fs.innerHTML=FIN();f.appendChild(fs);f.appendChild(el('p','sub','The Moon base is back online. Tell your teacher: all 10 codes done.'));root.appendChild(f);f.scrollIntoView({behavior:'smooth',block:'start'})}
+function markDone(i,code){var k=cards[i];k.c.classList.remove('locked','open');k.c.classList.add('pass');k.b.textContent='';
+ var r=el('div','res');r.appendChild(el('small',null,'Level '+(i+1)+' done · result code'));r.appendChild(document.createTextNode(code));k.b.appendChild(r);st[i]='done'}
+function setStates(n){for(var z=0;z<=LV.length;z++)st[z]=z<n?'done':(z===n?'open':'locked')}
+function skipTo(n){var c0=0;while(c0<LV.length&&st[c0]==='done')c0++;
+ if(n<=c0)return false;
+ for(var i=c0;i<n;i++){if(codes[i]===undefined)codes[i]='(skipped)';markDone(i,codes[i])}
+ save();setStates(n);drawNet();open(n);cards[n].c.scrollIntoView({behavior:'smooth',block:'start'});return true}
+function open(i){var k=cards[i],l=LV[i];k.c.classList.remove('locked');k.c.classList.add('open');k.b.textContent='';
+ k.b.appendChild(el('p','sub',l.intro));
+ if(l.art){var ad=el('div');ad.innerHTML=l.art();k.b.appendChild(ad)}
+ if(l.cap){var cr=el('div','cap');cr.innerHTML='<div class="ca">'+I.astro+'</div>';var bb=el('div','bub',l.cap);cr.appendChild(bb);k.b.insertBefore(cr,k.b.children[1])}
+ var inner=el('div');inner.style.cssText='display:flex;flex-direction:column;gap:14px';k.b.appendChild(inner);
+ var hb=el('button','btn','Need a hint?'),hbox=el('div'),hi=0;hb.addEventListener('click',function(){
+  if(hi<l.hints.length){hbox.textContent='';hbox.appendChild(el('div','hint',l.hints[hi]));hi++;if(hi>=l.hints.length)hb.textContent='No more hints. Ask your teacher.'}});
+ l.build(inner,function(extra){var m=typeof extra==='number'?extra:0,note=typeof extra==='string'?extra:'',hasM=typeof extra==='number'||!!l.think;
+  function fin(t){win(i,lc(i)+(note?' · '+note:'')+(hasM?' · '+mt(m+(t||0)):''),hb,hbox)}
+  if(l.think){think(inner,l.think,function(x){fin(x)},mk32(SEED+(i+1)*104729))}else fin(0)},mk32(SEED+(i+1)*7919));
+ k.b.appendChild(hb);k.b.appendChild(hbox);k.hb=hb}
+function win(i,code,hb,hbox){codes[i]=code;save();var k=cards[i];k.c.classList.remove('open');k.c.classList.add('pass');
+ var r=el('div','res');r.appendChild(el('small',null,'Level '+(i+1)+' done · result code'));r.appendChild(document.createTextNode(code));
+ k.b.appendChild(r);if(hb)hb.hidden=true;if(hbox)hbox.hidden=true;
+ st[i]='done';drawNet();
+ sendPacket(i,function(){st[i+1]='open';drawNet();
+  if(i+1<LV.length){open(i+1);cards[i+1].c.scrollIntoView({behavior:'smooth',block:'start'})}
+  else{st[i+1]='done';drawNet();finale()}})}
+cards.forEach(function(k,i){if(i>0){k.b.appendChild(el('p','sub','Locked. Finish level '+i+' to open this one.'))}});
+var who=el('p','sub','Detective '+NAME);$('#net').parentNode.insertBefore(who,$('#net'));
+var n0=0;while(n0<LV.length&&codes[n0]!==undefined){markDone(n0,codes[n0]);n0++}
+if(n0>=LV.length){setStates(LV.length);st[LV.length]='done';drawNet();finale()}else{setStates(n0);drawNet();open(n0)}
+(function(){var d=el('details');d.hidden=!/[?&]teacher/.test(location.search);var hc=0,h1=$('h1');if(h1)h1.addEventListener('click',function(){hc++;if(hc>=5){d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth',block:'end'})}});d.style.cssText='color:var(--muted);margin-top:6px';d.appendChild(el('summary',null,'Teacher tools'));
+ var row=el('div','row');row.style.marginTop='8px';var pin=el('input');pin.type='password';pin.placeholder='PIN';pin.style.width='110px';pin.setAttribute('aria-label','Teacher PIN');
+ var sel=document.createElement('select');sel.setAttribute('aria-label','Skip to level');LV.forEach(function(l,i){if(i>0){var o=document.createElement('option');o.value=i;o.textContent='Skip to level '+(i+1)+': '+l.title;sel.appendChild(o)}});
+ var go=el('button','btn','Skip'),rs=el('button','btn','Reset progress'),tm=el('p','msg');
+ go.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+  tm.className='msg good';tm.textContent=skipTo(+sel.value)?'Skipped ahead.':'Already at or past that level.'});
+ rs.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+  try{localStorage.removeItem(SK);localStorage.removeItem(NK)}catch(e){}location.hash='';location.reload()});
+ [pin,sel,go,rs].forEach(function(x){row.appendChild(x)});d.appendChild(row);
+ var r2=el('div','row');r2.style.marginTop='8px';var nm=el('input');nm.type='text';nm.placeholder='Student first name';nm.style.width='180px';nm.setAttribute('aria-label','Student name');var sc=el('button','btn','Show codes'),cl=el('p','msg');
+ sc.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+  var n=nm.value.trim();if(!n){tm.className='msg bad';tm.textContent='Type a name.';return}
+  var out=[];for(var q=0;q<10;q++)out.push('L'+(q+1)+': '+n.charAt(0).toUpperCase()+'-'+sha(n.toLowerCase()+'|L'+q+'|'+SALT).substr(0,4).toUpperCase());
+  cl.className='msg';cl.textContent=out.join('   ')});
+ r2.appendChild(nm);r2.appendChild(sc);d.appendChild(r2);d.appendChild(cl);d.appendChild(tm);root.parentNode.appendChild(d)})();
+
+})();
+</script>
+</body>
+</html>
