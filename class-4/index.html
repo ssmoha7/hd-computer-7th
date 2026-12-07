@@ -133,7 +133,7 @@ function mk32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>1
 function shR(r,a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=b[i];b[i]=b[j];b[j]=t}return b}
 var NK='connection-lab-name',NAME='';
 try{NAME=(localStorage.getItem(NK)||'').trim()}catch(e){}
-if(!NAME){var hm=/[#&]n=([^&]+)/.exec(location.hash);if(hm)NAME=decodeURIComponent(hm[1]).trim()}
+if(!NAME){var hm=/[#&]n=([^&?]+)/.exec(location.hash);if(hm)NAME=decodeURIComponent(hm[1]).trim()}
 if(!NAME){
  $('#net').style.display='none';$('#netmsg').style.display='none';
  var gc=el('section','stg open'),gh=el('h2');gh.appendChild(el('small',null,'Case file'));gh.appendChild(document.createTextNode('Who is the detective?'));gc.appendChild(gh);
@@ -507,7 +507,7 @@ function sha(str){var K=[1116352408,1899447441,3049323471,3921009573,961987163,1
    a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]]}
   for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}
  return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8)}).join('')}
-var TH='c6818d0f2a35a48f817e9e61f408a60ab60f9e63f513261025fcfb06e072edfd';
+var TH='48290cf691c41cbc99b2396d2e5313ccfba91987b384e6d8f08b951fa5045e83';
 var SK='connection-lab-class4',codes={};
 try{codes=JSON.parse(localStorage.getItem(SK))||{}}catch(e){codes={}}
 function save(){try{localStorage.setItem(SK,JSON.stringify(codes))}catch(e){}}
@@ -542,7 +542,7 @@ cards.forEach(function(k,i){if(i>0){k.b.appendChild(el('p','sub','Locked. Finish
 var who=el('p','sub','Detective '+NAME);$('#net').parentNode.insertBefore(who,$('#net'));
 var n0=0;while(n0<LV.length&&codes[n0]!==undefined){markDone(n0,codes[n0]);n0++}
 if(n0>=LV.length){setStates(LV.length);st[LV.length]='done';drawNet();finale()}else{setStates(n0);drawNet();open(n0)}
-(function(){var d=el('details');d.hidden=!/[?&]teacher/.test(location.search);var hc=0,h1=$('h1');if(h1)h1.addEventListener('click',function(){hc++;if(hc>=5){d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth',block:'end'})}});d.style.cssText='color:var(--muted);margin-top:6px';d.appendChild(el('summary',null,'Teacher tools'));
+(function(){var d=el('details');d.hidden=!/[?&#]teacher/.test(location.search+location.hash);var hc=0,h1=$('h1');if(h1)h1.addEventListener('click',function(){hc++;if(hc>=5){d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth',block:'end'})}});d.style.cssText='color:var(--muted);margin-top:6px';d.appendChild(el('summary',null,'Teacher tools'));
  var row=el('div','row');row.style.marginTop='8px';var pin=el('input');pin.type='password';pin.placeholder='PIN';pin.style.width='110px';pin.setAttribute('aria-label','Teacher PIN');
  var sel=document.createElement('select');sel.setAttribute('aria-label','Skip to level');LV.forEach(function(l,i){if(i>0){var o=document.createElement('option');o.value=i;o.textContent='Skip to level '+(i+1)+': '+l.title;sel.appendChild(o)}});
  var go=el('button','btn','Skip'),rs=el('button','btn','Reset progress'),tm=el('p','msg');
