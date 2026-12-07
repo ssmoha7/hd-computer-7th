@@ -288,7 +288,7 @@ build:function(box,win,r){
  var g=Gate(r),cs=shR(r,DATA.CASES).slice(0,6),ok=0,msg=el('p','msg');
  cs.forEach(function(c,i){var q=[c[0],c[1],['Wired','Wi-Fi','Cellular','Satellite'],c[3]];
   var d=mcq(box,q,r,function(dd){ok++;dd.appendChild(el('p','sub','Because: '+c[4]));msg.className='msg good';msg.textContent=ok+' of 6 solved.';if(ok===6)g.finish(function(x){win(x)})},function(){msg.className='msg bad';msg.textContent='Not that one. Think about where the person is.';g.wrong()},(i+1)+'. ');
-  var ic=el('div','ti');ic.innerHTML=I[c[2]];d.insertBefore(ic,d.firstChild)});
+  var ic=el('div','ti');var sv=I[c[2]];ic.innerHTML=typeof sv==='function'?sv(''):sv;d.insertBefore(ic,d.firstChild)});
  box.appendChild(msg);g.mount(box)}});
 
 /* ---------- Level 5: the Moon link ---------- */
