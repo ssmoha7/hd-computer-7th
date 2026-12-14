@@ -180,7 +180,7 @@ function mt(n){return n+' mistake'+(n===1?'':'s')}
 /* Every wrong answer adds one more question. The level finishes only when all extra questions are answered too. */
 function Gate(r,cap,lk){var g={extra:0,mist:0,okx:0,ready:false,fired:false,cb:null,wrap:el('div'),msg:el('p','msg')};
  g.wrap.style.cssText='display:flex;flex-direction:column;gap:12px';
- g.wrong=function(){g.mist++;if(cap!=null&&g.extra>=cap){g.msg.className='msg bad';g.msg.textContent='Wrong answer. No more extra questions are added, but it counts as a mistake.';return}
+ g.wrong=function(){g.mist++;if(g.extra>=(cap==null?5:cap)){g.msg.className='msg bad';g.msg.textContent='Wrong answer. No more extra questions are added, but it counts as a mistake.';return}
   g.extra++;g.msg.className='msg bad';g.msg.textContent='Wrong answer. One more question was added at the bottom.';
   var q=nextExtra().slice();if(lk)q.lk=lk;mcq(g.wrap,q,r,function(){g.okx++;g.check()},function(){g.wrong()},'Extra question: ')};
  g.check=function(){if(g.ready&&!g.fired&&g.okx===g.extra){g.fired=true;g.msg.className='msg good';g.msg.textContent='All questions answered.';g.cb(g.mist)}else if(g.ready&&!g.fired){g.msg.className='msg';g.msg.textContent='Answer the extra questions below to finish.'}};
@@ -351,33 +351,33 @@ build:function(box,win,r){
 
 /* ---------- Level 3: layers of logic ---------- */
 LV.push({tag:'Level 3',title:'Layers of logic',intro:'Real circuits put gates in layers: the answer of one gate goes into the next gate. This is multi-level logic. First play with a layered circuit, then fill in its truth table.',
-hints:['Work layer by layer: find w1 first, then the next wire, then Out.','Click the switches A, B and C. Watch every wire change color.','Three inputs have 8 settings. In the table, work out each row, one at a time.'],
+hints:['Work layer by layer: find w1 first, then the next wire, then Out.','Click the switches A, B and C. Watch every wire change color.','In the table, look at w1 first. Then use w1 to find Out.'],
 build:function(box,win,r){
- var g=Gate(r),cs=shR(r,CIRC).slice(0,2),C0=cs[0],S=[0,0,0],seen={},qd=false;
+ var g=Gate(r),cs=shR(r,CIRC.slice(0,2)).slice(0,1),C0=cs[0],S=[0,0,0],seen={},qd=false;
  var rd=el('div','read');
  ['<b>Multi-level logic</b>: a wire carries the answer of one gate into the next gate. Work from the left: first layer, then the next layer.',
   'A <b>truth table</b> lists every possible setting of the inputs and the output for each one. With <b>n</b> inputs there are <b>2 to the power n</b> rows: 2 inputs have 4 rows, 3 inputs have 8 rows.'].forEach(function(t){var p=el('p');p.innerHTML=t;rd.appendChild(p)});
  var sw=el('div','row'),sbs=['A','B','C'].map(function(n,i){var b=el('button','btn','Switch '+n+': OFF');b.addEventListener('click',function(){S[i]=S[i]?0:1;upd(true)});sw.appendChild(b);return b});
  var pic=el('div');pic.style.cssText='background:#0A0D0B;border-radius:12px;padding:8px;text-align:center';
- var ml=el('div');ml.style.cssText='display:flex;flex-direction:column;gap:8px';var m1=el('div','ms');m1.appendChild(el('i'));m1.appendChild(el('span',null,'Try all 8 settings of A, B and C'));ml.appendChild(m1);
+ var ml=el('div');ml.style.cssText='display:flex;flex-direction:column;gap:8px';var m1=el('div','ms');m1.appendChild(el('i'));m1.appendChild(el('span',null,'Try 4 different settings of A, B and C'));ml.appendChild(m1);
  var tw=el('div');tw.style.cssText='display:none;flex-direction:column;gap:12px';
  function upd(user){sbs.forEach(function(b,i){b.textContent='Switch '+['A','B','C'][i]+': '+(S[i]?'ON':'OFF')});
   pic.innerHTML=drawCircuit(C0,['A','B','C'],evalC(C0,S));
-  if(user===true)seen[S.join('')]=true;var n=Object.keys(seen).length;m1.classList.toggle('done',n===8);
-  if(n===8&&!qd){qd=true;tables()}}
- function tables(){tw.style.display='flex';tw.appendChild(el('p','sub','Now fill in the truth table of each circuit. Click a cell to switch it between 0 and 1.'));var cells=[];
+  if(user===true)seen[S.join('')]=true;var n=Object.keys(seen).length;m1.classList.toggle('done',n>=4);
+  if(n>=4&&!qd){qd=true;tables()}}
+ function tables(){tw.style.display='flex';tw.appendChild(el('p','sub','Now fill in the truth table of this circuit. The w1 column is done for you. Use it to find Out. Click a cell to switch it between 0 and 1.'));var cells=[];
   cs.forEach(function(c,ci){var d=el('div','qq');d.appendChild(el('p',null,'Circuit '+(ci+1)+':   '+c.g.map(descC).join('   then   ')));
    var fp=el('div');fp.style.cssText='background:#0A0D0B;border-radius:10px;padding:6px;text-align:center';fp.innerHTML=drawCircuit(c,['A','B','C'],evalC(c,[0,0,0]));d.appendChild(fp);
-   var tbl=el('div');tbl.style.cssText='display:grid;grid-template-columns:repeat(4,64px);gap:6px;font:700 18px var(--mono)';
-   ['A','B','C','Out'].forEach(function(h){var x=el('div',null,h);x.style.color='#76B900';tbl.appendChild(x)});
-   for(var m=0;m<8;m++){var x=[(m>>2)&1,(m>>1)&1,m&1];x.forEach(function(bit){tbl.appendChild(el('div',null,String(bit)))});
+   var tbl=el('div');tbl.style.cssText='display:grid;grid-template-columns:repeat(5,60px);gap:6px;font:700 18px var(--mono)';
+   ['A','B','C','w1','Out'].forEach(function(h){var x=el('div',null,h);x.style.color='#76B900';tbl.appendChild(x)});
+   for(var m=0;m<8;m++){var x=[(m>>2)&1,(m>>1)&1,m&1];x.forEach(function(bit){tbl.appendChild(el('div',null,String(bit)))});var w1=el('div',null,String(evalC(c,x).w1?1:0));w1.style.color='#FFD166';tbl.appendChild(w1);
     (function(b){b.dataset.v='';b.addEventListener('click',function(){var nv=b.dataset.v==='1'?'0':'1';b.dataset.v=nv;b.textContent=nv});tbl.appendChild(b);cells.push([b,evalC(c,x).Out?1:0])})(el('button','btn','?'))}
    d.appendChild(tbl);tw.appendChild(d)});
-  var ck=el('button','btn go','Check my tables'),cm=el('p','msg');tw.appendChild(ck);tw.appendChild(cm);
+  var ck=el('button','btn go','Check my table'),cm=el('p','msg');tw.appendChild(ck);tw.appendChild(cm);
   ck.addEventListener('click',function(){var bad=0,empty=0;cells.forEach(function(c){if(c[0].dataset.v==='')empty++;else if(+c[0].dataset.v!==c[1])bad++});
    if(empty){cm.className='msg bad';cm.textContent='Fill in every cell first.';return}
    if(bad){cm.className='msg bad';cm.textContent=bad+' cell'+(bad===1?' is':'s are')+' wrong. Work layer by layer.';g.wrong();return}
-   ck.disabled=true;cells.forEach(function(c){c[0].disabled=true});cm.className='msg good';cm.textContent='Both tables are right!';g.finish(function(x){win(x)})})}
+   ck.disabled=true;cells.forEach(function(c){c[0].disabled=true});cm.className='msg good';cm.textContent='The table is right!';g.finish(function(x){win(x)})})}
  [rd,sw,pic,ml,tw].forEach(function(n){box.appendChild(n)});g.mount(box);upd(false)}});
 
 /* ---------- Level 4: search like a pro ---------- */
@@ -392,34 +392,31 @@ function searchSet(tk){try{var ids=[];PAGES.forEach(function(p){if(evalTokens(tk
 var SMS=[
  {t:'Find the pages about the MOON and ROVERS.',canon:['moon','AND','rover'],terms:['moon','mars','rover','movie','kids']},
  {t:'Find the pages about the MOON or MARS (either one is fine).',canon:['moon','OR','mars'],terms:['moon','mars','rover','rocket','kids']},
- {t:'Find the pages about MARS, but NOT the movies.',canon:['mars','AND','NOT','movie'],terms:['mars','moon','movie','news','kids']},
- {t:'Find the pages about the MOON or MARS that are FOR KIDS.',canon:['(','moon','OR','mars',')','AND','kids'],terms:['moon','mars','kids','movie','rocks']},
- {t:'Find the pages about ROCKETS or ROCKS, but NOT homework.',canon:['(','rocket','OR','rocks',')','AND','NOT','homework'],terms:['rocket','rocks','homework','movie','kids']},
- {t:'Find the pages about the MOON, but NOT movies and NOT rovers.',canon:['moon','AND','NOT','(','movie','OR','rover',')'],terms:['moon','movie','rover','mars','kids']}];
-LV.push({tag:'Level 4',title:'Search like a pro',intro:'Search engines use the same AND, OR and NOT logic. Build a search with the buttons and make it find exactly the right pages. This helps with homework research too.',
-hints:['AND narrows the search (fewer pages). OR widens it (more pages).','NOT removes pages. Brackets decide what is grouped together.','Read the mission again. Which words must be there? Which must not?'],
+ {t:'Find the pages about MARS, but NOT the movies.',canon:['mars','AND','NOT','movie'],terms:['mars','moon','movie','news','kids']}];
+LV.push({tag:'Level 4',title:'Search like a pro',intro:'Search engines use the same AND, OR and NOT logic. Build a search with the buttons and make it find exactly the right pages (3 short missions). This helps with homework research too.',
+hints:['AND narrows the search (fewer pages). OR widens it (more pages).','NOT removes pages. Put NOT right before the word you do not want.','Read the mission again. Which words must be there? Which must not?'],
 build:function(box,win,r){
- var g=Gate(r),ms=shR(r,SMS.slice(0,3)).slice(0,1).concat(shR(r,SMS.slice(3)).slice(0,2)),okc=0;
+ var g=Gate(r),ms=SMS.slice(),okc=0;
  var rd=el('div','read');
- ['Search engines use <b>logic</b>. A space between two words means <b>AND</b>: pages with both words. <b>OR</b> gives pages with either word. A minus sign before a word, like <b>-movie</b>, means <b>NOT</b>. Quotes find an exact phrase: <b>"moon base"</b>. Brackets group parts: <b>(moon OR mars) kids</b>.',
+ ['Search engines use <b>logic</b>. A space between two words means <b>AND</b>: pages with both words. <b>OR</b> gives pages with either word. A minus sign before a word, like <b>-movie</b>, means <b>NOT</b>. Quotes find an exact phrase: <b>"moon base"</b>.',
   'Here is a mini search engine with 12 pages. Click the buttons to build a search. The matching pages appear at once.'].forEach(function(t){var p=el('p');p.innerHTML=t;rd.appendChild(p)});
  box.appendChild(rd);
  ms.forEach(function(M,mi){var d=el('div','qq');d.appendChild(el('p',null,'Mission '+(mi+1)+': '+M.t));
   var tk=[],target=searchSet(M.canon),pal=el('div','row');pal.style.gap='6px';
   var q=el('div','res');q.style.cssText+=';font-size:16px;min-height:34px';var rs=el('div');rs.style.cssText='display:flex;flex-direction:column;gap:3px;font-size:14px';var tm=el('p','msg');
   function render(){q.textContent=tk.length?tk.join(' '):'(your search is empty)';var set=searchSet(tk);rs.innerHTML='';
-   if(!tk.length){rs.appendChild(el('p','sub','Click words and AND, OR, NOT, brackets to build your search.'));return}
-   if(set===null){rs.appendChild(el('p','sub','The search is not complete yet. Check the words and brackets.'));return}
+   if(!tk.length){rs.appendChild(el('p','sub','Click words and AND, OR, NOT to build your search.'));return}
+   if(set===null){rs.appendChild(el('p','sub','The search is not complete yet. Use a word, then AND/OR/NOT, then a word.'));return}
    rs.appendChild(el('p','sub','This search finds '+set.length+' page'+(set.length===1?'':'s')+':'));
    set.forEach(function(id){var pg=PAGES.filter(function(x){return x[0]===id})[0];rs.appendChild(el('span',null,'• '+pg[1]))})}
   function add(t){return function(){if(d.classList.contains('ok'))return;tk.push(t);render()}}
-  M.terms.concat(['AND','OR','NOT','(',')']).forEach(function(t){var b=el('button','btn',t);if(t==='AND'||t==='OR'||t==='NOT'||t==='('||t===')')b.classList.add('go');b.addEventListener('click',add(t));pal.appendChild(b)});
+  M.terms.concat(['AND','OR','NOT']).forEach(function(t){var b=el('button','btn',t);if(t==='AND'||t==='OR'||t==='NOT')b.classList.add('go');b.addEventListener('click',add(t));pal.appendChild(b)});
   var ctl=el('div','row'),bk=el('button','btn','Undo'),cl=el('button','btn','Clear'),ck=el('button','btn go','This is my search');
   bk.addEventListener('click',function(){if(!d.classList.contains('ok')){tk.pop();render()}});cl.addEventListener('click',function(){if(!d.classList.contains('ok')){tk.length=0;render()}});
   ck.addEventListener('click',function(){if(d.classList.contains('ok'))return;var set=searchSet(tk);
    if(!tk.length||set===null){tm.className='msg bad';tm.textContent='Build a complete search first.';return}
    if(set.join(',')===target.join(',')){d.classList.add('ok');tm.className='msg good';tm.textContent='Perfect! It finds exactly the right '+target.length+' pages.';okc++;if(okc===ms.length)g.finish(function(x){win(x)});return}
-   tm.className='msg bad';tm.textContent='Not yet. Your search finds '+set.length+' pages but it should find '+target.length+'. Check AND, OR, NOT and the brackets.';g.wrong()});
+   tm.className='msg bad';tm.textContent='Not yet. Your search finds '+set.length+' pages but it should find '+target.length+'. Check your words and AND, OR, NOT.';g.wrong()});
   ctl.appendChild(bk);ctl.appendChild(cl);ctl.appendChild(ck);
   [pal,q,rs,ctl,tm].forEach(function(n){d.appendChild(n)});box.appendChild(d);render()});
  g.mount(box)}});
@@ -607,7 +604,7 @@ build:function(box,win,r){
   'A <b>truth table</b> lists every setting of the inputs and the output for each. <b>n inputs make 2 to the power n rows</b>: 2 inputs have 4 rows, 3 inputs have 8, 4 inputs have 16.',
   '<b>Multi-level logic</b>: gates in layers. The wire from one gate goes into the next gate. Work out the first layer first, then the next. <b>Brackets</b> show what is worked out first.',
   'Rules in words become <b>IF ... THEN</b> lines. The part after IF is the <b>condition</b>. Game designers write rules like IF rock_hit AND NOT shield_on THEN lose a life, and test every combination of the conditions.',
-  '<b>Logic in real life</b>: search engines (AND, OR, NOT and brackets), phone Do Not Disturb rules, two-step login (password AND code) and spreadsheet IF formulas all use the same logic you learned today.',
+  '<b>Logic in real life</b>: search engines (AND, OR, NOT), phone Do Not Disturb rules, two-step login (password AND code) and spreadsheet IF formulas all use the same logic you learned today.',
   '<b>Predicting text</b>: phone autocomplete and chatbots (LLMs) pick the next word that most often follows, using counts learned from lots of text. They predict likely words, so they can sound sure and still be wrong.',
   '<b>Pseudocode</b> is a program in plain words. <b>IF ... ELSE IF ... ELSE</b> is checked in order, and the first line that fits wins. So the order of the lines matters.',
   'A <b>decoder</b> turns a binary code into exactly one active output. 2 inputs choose between 4 outputs, 3 inputs between 8. In programs the same idea is a <b>SWITCH</b> with a <b>CASE</b> for each value and a <b>DEFAULT</b> for everything else.',
@@ -637,7 +634,7 @@ build:function(box,win,r){
 
 var ICO=['lock','laptop','router','door','scroll','scroll','dc','rocket','laptop','moon','scroll','lock'];
 function ico(k){var v=I[k];return typeof v==='function'?v(7):v}
-var CAP=['Doors, switches and simple yes or no rules.','Flip the switches and fill in the truth tables.','Gates in layers. Work from the left!','Search like a pro: AND, OR, NOT and brackets!','Find the bug before the rover crashes!','Be the model: count the words, then predict the next one!','One code, one door. Decoders pick one of many.','Rules run games, phones and logins. Write them!','Be the computer: trace the code line by line.','Next class you meet a real micro:bit. Tap the parts!','Almost there. Read the summary and sign it!','Final check! What do you remember from all five classes?'];
+var CAP=['Doors, switches and simple yes or no rules.','Flip the switches and fill in the truth tables.','Gates in layers. Work from the left!','Search like a pro: AND, OR, NOT!','Find the bug before the rover crashes!','Be the model: count the words, then predict the next one!','One code, one door. Decoders pick one of many.','Rules run games, phones and logins. Write them!','Be the computer: trace the code line by line.','Next class you meet a real micro:bit. Tap the parts!','Almost there. Read the summary and sign it!','Final check! What do you remember from all five classes?'];
 CAP.forEach(function(c,i){LV[i].cap=c});
 LV[0].art=function(){return SC(F(I.door,'door'),F(I.lock,'rule'),F(I.laptop,'computer'))};
 LV[1].art=function(){return SC(F(I.laptop,'switch A'),F(I.laptop,'switch B'),AR,F(I.lock,'gate'),AR,F(I.cloud,'lamp'))};
@@ -653,7 +650,7 @@ LV[10].art=function(){return SC(F(I.scroll,'study summary'),F(I.watch,'for the e
 LV[11].art=function(){return SC(F(I.laptop,'Class 1'),F(I.pk(1,'#FFD166'),'Class 2'),F(I.env,'Class 3'),F(I.sat,'Class 4'),F(I.board,'Class 5'))};
 LV[1].think={ico:'lock',read:'A gate is a tiny decision maker. With two inputs there are only 4 settings: OFF-OFF, OFF-ON, ON-OFF and ON-ON. AND is ON for just one of them. OR is ON for three. Engineers list all the settings in a truth table, so nothing is forgotten.',q:QB.think2};
 LV[2].think={ico:'lock',read:'Big circuits are built from small gates in layers. To understand one, work from the first layer to the last and write down every wire. With 3 inputs there are 8 settings, with 4 inputs 16. Each new input DOUBLES the rows.',q:QB.think3};
-LV[3].think={ico:'laptop',read:'Every time you search, the engine applies logic to millions of pages. AND narrows the search to fewer pages. OR widens it to more. NOT removes pages you do not want. Brackets decide what is checked together, just like in circuits and IF lines.',q:QB.think4s};
+LV[3].think={ico:'laptop',read:'Every time you search, the engine applies logic to millions of pages. AND narrows the search to fewer pages. OR widens it to more. NOT removes pages you do not want. These are the same gates you built in the lab.',q:QB.think4s};
 LV[4].think={ico:'scroll',read:'Finding bugs is a big part of programming. A rule can look right and still be wrong in one case. That is why programmers test with several examples, especially at the edges, like a score of exactly 50.',q:QB.think4};
 LV[5].think={ico:'laptop',read:'Chatbots such as ChatGPT work on the same idea as your phone keyboard, only far bigger: they learned from billions of sentences which words tend to follow which. They write one word at a time, each time choosing a likely next word. They do not look things up, so they can sound confident and still be wrong.',q:QB.think5};
 LV[6].think={ico:'dc',read:'A decoder chooses ONE output from a binary code. 2 inputs give 4 choices, 3 inputs give 8. A switch statement in a program does the same job: one value in, one matching CASE runs, and DEFAULT catches everything else.',q:QB.think6};
@@ -693,7 +690,7 @@ function sha(str){var K=[1116352408,1899447441,3049323471,3921009573,961987163,1
    a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]]}
   for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}
  return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8)}).join('')}
-var TH='48290cf691c41cbc99b2396d2e5313ccfba91987b384e6d8f08b951fa5045e83';
+var TH='80d9a677b8516b7dce80e7a8b4f099b3a0e2d788dabd508a710953988685aee7';
 var SK='logic-lab-class5',codes={};
 try{codes=JSON.parse(localStorage.getItem(SK))||{}}catch(e){codes={}}
 function save(){try{localStorage.setItem(SK,JSON.stringify(codes))}catch(e){}}
@@ -729,24 +726,21 @@ var who=el('p','sub','Engineer '+NAME);$('#net').parentNode.insertBefore(who,$('
 var n0=0;while(n0<LV.length&&codes[n0]!==undefined){markDone(n0,codes[n0]);n0++}
 if(n0>=LV.length){setStates(LV.length);st[LV.length]='done';drawNet();finale()}else{setStates(n0);drawNet();open(n0)}
 (function(){var d=el('details');d.hidden=!/[?&#]teacher/.test(location.search+location.hash);var hc=0,h1=$('h1');if(h1)h1.addEventListener('click',function(){hc++;if(hc>=5){d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth',block:'end'})}});d.style.cssText='color:var(--muted);margin-top:6px';d.appendChild(el('summary',null,'Teacher tools'));
- var row=el('div','row');row.style.marginTop='8px';var pin=el('input');pin.type='password';pin.placeholder='PIN';pin.style.width='110px';pin.setAttribute('aria-label','Teacher PIN');
+ var row=el('div','row');row.style.marginTop='8px';var pin=el('input');pin.type='password';pin.placeholder='PIN';pin.style.width='110px';pin.setAttribute('aria-label','Teacher PIN');pin.autocomplete='off';function chk(){var ok=sha(pin.value.trim())===TH;pin.value='';if(ok)setTimeout(function(){d.open=false},50);return ok}
  var sel=document.createElement('select');sel.setAttribute('aria-label','Skip to level');LV.forEach(function(l,i){if(i>0){var o=document.createElement('option');o.value=i;o.textContent='Skip to level '+(i+1)+': '+l.title;sel.appendChild(o)}});
  var go=el('button','btn','Skip'),rs=el('button','btn','Reset progress'),tm=el('p','msg');
- go.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+ go.addEventListener('click',function(){if(!chk()){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
   tm.className='msg good';tm.textContent=skipTo(+sel.value)?'Skipped ahead.':'Already at or past that level.'});
- rs.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+ rs.addEventListener('click',function(){if(!chk()){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
   try{localStorage.removeItem(SK);localStorage.removeItem(NK)}catch(e){}location.hash='';location.reload()});
  [pin,sel,go,rs].forEach(function(x){row.appendChild(x)});d.appendChild(row);
  var r2=el('div','row');r2.style.marginTop='8px';var nm=el('input');nm.type='text';nm.placeholder='Student first name';nm.style.width='180px';nm.setAttribute('aria-label','Student name');var sc=el('button','btn','Show codes'),cl=el('p','msg');
- sc.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+ sc.addEventListener('click',function(){if(!chk()){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
   var n=nm.value.trim();if(!n){tm.className='msg bad';tm.textContent='Type a name.';return}
   var out=[];for(var q=0;q<12;q++)out.push('L'+(q+1)+': '+n.charAt(0).toUpperCase()+'-'+sha(n.toLowerCase()+'|L'+q+'|'+SALT).substr(0,4).toUpperCase());
   cl.className='msg';cl.textContent=out.join('   ')});
  r2.appendChild(nm);r2.appendChild(sc);d.appendChild(r2);d.appendChild(cl);
- var r3=el('div','row');r3.style.marginTop='8px';var js=el('select');js.setAttribute('aria-label','Level to open');for(var q=2;q<=12;q++){var o=el('option',null,'Open Level '+q);o.value=String(q);js.appendChild(o)}var jb=el('button','btn','Unlock (teacher preview)');
- jb.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
-  var n=parseInt(js.value,10);for(var q=0;q<n-1;q++){if(codes[q]===undefined)codes[q]='(skipped)'}save();location.reload()});
- r3.appendChild(js);r3.appendChild(jb);d.appendChild(r3);d.appendChild(tm);root.parentNode.appendChild(d)})();
+ d.appendChild(tm);root.parentNode.appendChild(d)})();
 
 })();
 </script>

@@ -180,7 +180,7 @@ function mt(n){return n+' mistake'+(n===1?'':'s')}
 /* Every wrong answer adds one more question. The level finishes only when all extra questions are answered too. */
 function Gate(r,cap,lk){var g={extra:0,mist:0,okx:0,ready:false,fired:false,cb:null,wrap:el('div'),msg:el('p','msg')};
  g.wrap.style.cssText='display:flex;flex-direction:column;gap:12px';
- g.wrong=function(){g.mist++;if(cap!=null&&g.extra>=cap){g.msg.className='msg bad';g.msg.textContent='Wrong answer. No more extra questions are added, but it counts as a mistake.';return}
+ g.wrong=function(){g.mist++;if(g.extra>=(cap==null?5:cap)){g.msg.className='msg bad';g.msg.textContent='Wrong answer. No more extra questions are added, but it counts as a mistake.';return}
   g.extra++;g.msg.className='msg bad';g.msg.textContent='Wrong answer. One more question was added at the bottom.';
   var q=nextExtra().slice();if(lk)q.lk=lk;mcq(g.wrap,q,r,function(){g.okx++;g.check()},function(){g.wrong()},'Extra question: ')};
  g.check=function(){if(g.ready&&!g.fired&&g.okx===g.extra){g.fired=true;g.msg.className='msg good';g.msg.textContent='All questions answered.';g.cb(g.mist)}else if(g.ready&&!g.fired){g.msg.className='msg';g.msg.textContent='Answer the extra questions below to finish.'}};
@@ -539,7 +539,7 @@ function sha(str){var K=[1116352408,1899447441,3049323471,3921009573,961987163,1
    a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]]}
   for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}
  return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8)}).join('')}
-var TH='48290cf691c41cbc99b2396d2e5313ccfba91987b384e6d8f08b951fa5045e83';
+var TH='80d9a677b8516b7dce80e7a8b4f099b3a0e2d788dabd508a710953988685aee7';
 var SK='connection-lab-class4',codes={};
 try{codes=JSON.parse(localStorage.getItem(SK))||{}}catch(e){codes={}}
 function save(){try{localStorage.setItem(SK,JSON.stringify(codes))}catch(e){}}
@@ -575,16 +575,16 @@ var who=el('p','sub','Detective '+NAME);$('#net').parentNode.insertBefore(who,$(
 var n0=0;while(n0<LV.length&&codes[n0]!==undefined){markDone(n0,codes[n0]);n0++}
 if(n0>=LV.length){setStates(LV.length);st[LV.length]='done';drawNet();finale()}else{setStates(n0);drawNet();open(n0)}
 (function(){var d=el('details');d.hidden=!/[?&#]teacher/.test(location.search+location.hash);var hc=0,h1=$('h1');if(h1)h1.addEventListener('click',function(){hc++;if(hc>=5){d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth',block:'end'})}});d.style.cssText='color:var(--muted);margin-top:6px';d.appendChild(el('summary',null,'Teacher tools'));
- var row=el('div','row');row.style.marginTop='8px';var pin=el('input');pin.type='password';pin.placeholder='PIN';pin.style.width='110px';pin.setAttribute('aria-label','Teacher PIN');
+ var row=el('div','row');row.style.marginTop='8px';var pin=el('input');pin.type='password';pin.placeholder='PIN';pin.style.width='110px';pin.setAttribute('aria-label','Teacher PIN');pin.autocomplete='off';function chk(){var ok=sha(pin.value.trim())===TH;pin.value='';if(ok)setTimeout(function(){d.open=false},50);return ok}
  var sel=document.createElement('select');sel.setAttribute('aria-label','Skip to level');LV.forEach(function(l,i){if(i>0){var o=document.createElement('option');o.value=i;o.textContent='Skip to level '+(i+1)+': '+l.title;sel.appendChild(o)}});
  var go=el('button','btn','Skip'),rs=el('button','btn','Reset progress'),tm=el('p','msg');
- go.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+ go.addEventListener('click',function(){if(!chk()){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
   tm.className='msg good';tm.textContent=skipTo(+sel.value)?'Skipped ahead.':'Already at or past that level.'});
- rs.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+ rs.addEventListener('click',function(){if(!chk()){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
   try{localStorage.removeItem(SK);localStorage.removeItem(NK)}catch(e){}location.hash='';location.reload()});
  [pin,sel,go,rs].forEach(function(x){row.appendChild(x)});d.appendChild(row);
  var r2=el('div','row');r2.style.marginTop='8px';var nm=el('input');nm.type='text';nm.placeholder='Student first name';nm.style.width='180px';nm.setAttribute('aria-label','Student name');var sc=el('button','btn','Show codes'),cl=el('p','msg');
- sc.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+ sc.addEventListener('click',function(){if(!chk()){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
   var n=nm.value.trim();if(!n){tm.className='msg bad';tm.textContent='Type a name.';return}
   var out=[];for(var q=0;q<10;q++)out.push('L'+(q+1)+': '+n.charAt(0).toUpperCase()+'-'+sha(n.toLowerCase()+'|L'+q+'|'+SALT).substr(0,4).toUpperCase());
   cl.className='msg';cl.textContent=out.join('   ')});
