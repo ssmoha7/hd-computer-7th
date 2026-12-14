@@ -742,7 +742,11 @@ if(n0>=LV.length){setStates(LV.length);st[LV.length]='done';drawNet();finale()}e
   var n=nm.value.trim();if(!n){tm.className='msg bad';tm.textContent='Type a name.';return}
   var out=[];for(var q=0;q<12;q++)out.push('L'+(q+1)+': '+n.charAt(0).toUpperCase()+'-'+sha(n.toLowerCase()+'|L'+q+'|'+SALT).substr(0,4).toUpperCase());
   cl.className='msg';cl.textContent=out.join('   ')});
- r2.appendChild(nm);r2.appendChild(sc);d.appendChild(r2);d.appendChild(cl);d.appendChild(tm);root.parentNode.appendChild(d)})();
+ r2.appendChild(nm);r2.appendChild(sc);d.appendChild(r2);d.appendChild(cl);
+ var r3=el('div','row');r3.style.marginTop='8px';var js=el('select');js.setAttribute('aria-label','Level to open');for(var q=2;q<=12;q++){var o=el('option',null,'Open Level '+q);o.value=String(q);js.appendChild(o)}var jb=el('button','btn','Unlock (teacher preview)');
+ jb.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+  var n=parseInt(js.value,10);for(var q=0;q<n-1;q++){if(codes[q]===undefined)codes[q]='(skipped)'}save();location.reload()});
+ r3.appendChild(js);r3.appendChild(jb);d.appendChild(r3);d.appendChild(tm);root.parentNode.appendChild(d)})();
 
 })();
 </script>
