@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Moon Base Logic Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0E1210;--panel:#171D19;--panel2:#1F2722;--line:#2D382F;--fg:#EDF2EA;--muted:#9AA79A;--green:#76B900;--green-d:#4D7A00;--yellow:#FFD166;--red:#FF6B6B;--blue:#5AA9FF;
+--display:'Fredoka','Trebuchet MS',sans-serif;--body:'Nunito Sans',Arial,sans-serif;--mono:'JetBrains Mono','Courier New',monospace;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.4;margin:0;padding:20px max(16px,env(safe-area-inset-left,0px)) 40px}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--display);font-size:clamp(30px,6vw,46px);margin:0;line-height:1.05}
+h1 span{color:var(--green)}
+p{margin:0}.sub{color:var(--muted)}
+#net{background:var(--panel);border:2px solid var(--line);border-radius:14px}
+.abc{display:flex;flex-wrap:wrap;gap:3px;font:700 14px var(--mono)}
+.abc div{background:var(--panel2);border-radius:6px;padding:4px 6px;text-align:center;min-width:34px}
+.abc div b{display:block;color:var(--muted);font-weight:400}
+.abc div span{color:var(--yellow)}
+.stg{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.stg.locked{opacity:.45}
+.stg.pass{border-color:var(--green-d)}
+.stg.open{border-color:var(--green)}
+.stg h2{margin:0;font:600 22px var(--display)}
+.stg h2 small{display:block;font:700 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.res{background:#10200A;border:2px dashed var(--green);border-radius:12px;padding:10px 14px;font:700 20px var(--mono);color:var(--yellow)}
+.res small{display:block;font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.btn{font:700 16px var(--body);color:var(--fg);background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--green)}.btn:disabled{opacity:.4;cursor:default}
+.btn.go{background:var(--green);color:#0E1210;border-color:var(--green)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font:700 17px var(--mono);min-height:24px}
+.msg.bad{color:var(--red)}.msg.good{color:var(--green)}
+.hint{background:var(--panel2);border-left:4px solid var(--yellow);border-radius:8px;padding:8px 12px;color:var(--yellow);font-size:15px}
+.tile{font:700 16px var(--body);background:var(--panel2);border:3px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--fg);text-align:left;min-width:150px}
+.tile small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.tile.used{background:var(--green);border-color:var(--green);color:#0E1210}.tile.used small{color:#1c2a05}
+.path{font:700 18px var(--mono);color:var(--yellow);min-height:28px}
+.fact{background:#10200A;border-radius:10px;padding:10px 14px;color:var(--fg)}
+.book{border-collapse:collapse;font:17px var(--mono)}
+.book th,.book td{border:1px solid var(--line);padding:6px 14px;text-align:left}
+.book th{color:var(--green);background:var(--panel2)}
+input[type=text],input[type=number]{font:700 20px var(--mono);color:var(--fg);background:#0A0D0B;border:2px solid var(--line);border-radius:8px;padding:6px 10px;width:110px}
+.pk{font:700 22px var(--mono);background:var(--panel2);border:3px solid var(--blue);color:var(--fg);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:84px;text-align:center}
+.pk small{display:block;font:700 12px var(--body);color:var(--blue)}
+.pk.used{opacity:.3;cursor:default}
+.built{font:700 26px var(--mono);color:var(--yellow);letter-spacing:.08em;min-height:40px;white-space:pre}
+.browser{background:#0A0D0B;border:2px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.url{font:700 16px var(--mono);background:var(--panel2);border-radius:8px;padding:8px 12px;color:var(--yellow)}
+.trip{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font:700 14px var(--mono)}
+.trip span{background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--muted)}
+.trip span.lit{background:var(--blue);border-color:var(--blue);color:#0E1210}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.q p{font-weight:700;margin-bottom:4px}
+svg text{font-family:var(--body)}
+.read{background:var(--panel2);border-left:4px solid var(--green);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:10px;font-size:18px}
+.read b{color:var(--yellow)}
+.think{border-top:2px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.think h3{margin:0;font:700 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--yellow)}
+.meter{height:16px;border-radius:10px;background:#0A0D0B;border:2px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5AA9FF,#FFD166);transition:width .5s}
+.scrl{background:#E8D8A8;color:#2b2210;border-radius:12px;padding:12px 16px;font:700 17px var(--body);border-left:8px solid #b79a4a;border-right:8px solid #b79a4a}
+.ipt{border-collapse:collapse;font:16px var(--mono)}.ipt td,.ipt th{border:1px solid var(--line);padding:6px 12px;text-align:left}.ipt th{color:var(--green);background:var(--panel2)}.ipt td:first-child{color:var(--yellow);font-weight:700}
+.pg{display:grid;grid-template-columns:150px 90px 1fr;gap:8px;align-items:center;font:16px var(--mono)}
+.pg .t{font-weight:700;color:var(--yellow)}
+.edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.edit textarea{font:16px/1.5 var(--mono);color:var(--fg);background:#0A0D0B;border:2px solid var(--line);border-radius:10px;padding:10px;min-height:240px;width:100%;resize:vertical}
+.pv{background:#F4F4F2;color:#111;border-radius:10px;padding:14px 16px;min-height:240px;font:17px/1.5 var(--body);overflow:auto}
+.pv h1{font:700 30px var(--display);margin:0 0 8px;color:#111}.pv p{margin:0 0 10px}.pv svg{width:120px;height:96px;display:block;margin:6px 0}
+.ms{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:8px 12px}
+.ms i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-style:normal;font-weight:700;color:#0E1210}
+.ms.done i{background:var(--green);border-color:var(--green)}.ms.done i::after{content:"✓"}
+.qq{background:var(--panel2);border-radius:12px;padding:10px 14px}
+.qq.ok{outline:2px solid var(--green)}
+.qq p{font-weight:700;margin-bottom:4px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;animation:twk 5s ease-in-out infinite;background-image:radial-gradient(1.5px 1.5px at 40px 60px,#fff,transparent),radial-gradient(1px 1px at 160px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 260px 30px,#FFD166,transparent),radial-gradient(1px 1px at 90px 200px,#fff,transparent),radial-gradient(1.5px 1.5px at 220px 240px,#5AA9FF,transparent);background-size:300px 280px}
+@keyframes twk{0%,100%{opacity:.25}50%{opacity:.7}}
+@keyframes fall{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(170px) rotate(300deg);opacity:.2}}
+.wrap{position:relative;z-index:1}
+.cap{display:flex;gap:14px;align-items:center}
+.cap .ca svg{width:66px;height:66px;display:block;animation:bob 3s ease-in-out infinite}
+.bub{background:#fff;color:#0E1210;font-weight:700;border-radius:14px;padding:9px 14px;position:relative}
+.bub::before{content:"";position:absolute;left:-8px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+.cf{animation:fall 2.6s linear infinite}
+.bobsvg{animation:bob 3s ease-in-out infinite}
+.scene{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;background:#0A0D0B;border:2px solid var(--line);border-radius:14px;padding:10px}
+.fig{text-align:center;font:700 13px var(--mono);color:var(--muted);max-width:120px}
+.fig svg{width:88px;height:70px;display:block;margin:0 auto 4px}
+.fig em{font-style:normal;color:var(--yellow)}
+.arr{font:700 26px var(--mono);color:var(--green)}
+.ti svg{width:64px;height:52px;display:block;margin:0 0 6px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes pulse{0%{opacity:.1}50%{opacity:1}100%{opacity:.1}}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@keyframes flash{0%,60%,100%{opacity:.15}65%,75%{opacity:1}}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-9px) scale(1.06)}}
+.fig svg{animation:bob 3s ease-in-out infinite}
+.fig:nth-child(3n) svg{animation-delay:-1s}.fig:nth-child(3n+1) svg{animation-delay:-2s}
+.arr{animation:nudge 1s ease-in-out infinite}
+.led{animation:blink 1.1s infinite}.led.b{animation-delay:-.5s}
+.wf{animation:pulse 1.6s infinite}.wf.b{animation-delay:-.5s}
+.flow{stroke-dasharray:10 18;animation:flow .8s linear infinite}
+.bolt{animation:flash 2.4s infinite}
+.wig{transform-origin:50% 60%;animation:wig 1.4s ease-in-out infinite}
+.hop{animation:hop 1.2s ease-in-out infinite!important}
+@media (prefers-reduced-motion:reduce){.fig svg,.arr,.led,.wf,.flow,.bolt,.wig,.hop{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Moon Base <span>Logic Lab</span></h1>
+  <div id="hero"></div>
+  <p class="sub">Each level is a mission. Finish it and your packet opens the next one. Your levels and result codes are made for your name, so they only work for you. Your progress is saved on this device.</p>
+  <svg id="net" viewBox="0 0 700 96" width="100%" role="img" aria-label="Progress map: levels connected like a network"></svg>
+  <p class="msg" id="netmsg"></p>
+  <div id="levels" style="display:flex;flex-direction:column;gap:16px"></div>
+</div>
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function shuffle(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=(i*7+3)%(i+1);var t=b[i];b[i]=b[j];b[j]=t}return b}
+var LV=[],cards=[],cur=0;
+function mk32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shR(r,a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=b[i];b[i]=b[j];b[j]=t}return b}
+var PK='logic-lab-pass',PH='b64fa6bee7206f14ae9d04d29a846097ce6ff5787bcf5be237dc5071bc0bef3f',passed=false;
+try{passed=localStorage.getItem(PK)===PH}catch(e){}
+if(/[?&#]teacher/.test(location.search+location.hash))passed=true;
+if(!passed){
+ $('#net').style.display='none';$('#netmsg').style.display='none';
+ var pc=el('section','stg open'),ph=el('h2');ph.appendChild(el('small',null,'Class 5'));ph.appendChild(document.createTextNode('Enter the class pass code'));pc.appendChild(ph);
+ pc.appendChild(el('p','sub','Your teacher will tell you the pass code.'));
+ var pr=el('div','row'),pi=el('input');pi.type='text';pi.maxLength=20;pi.style.width='min(100%,260px)';pi.setAttribute('aria-label','Class pass code');pi.autocomplete='off';var pb=el('button','btn go','Enter'),pm=el('p','msg');
+ pr.appendChild(pi);pr.appendChild(pb);pc.appendChild(pr);pc.appendChild(pm);$('#levels').appendChild(pc);
+ pb.addEventListener('click',function(){var v=pi.value.trim().toLowerCase();
+  if(sha('k5pass|'+v)!==PH){pm.className='msg bad';pm.textContent='That is not the pass code. Ask your teacher.';return}
+  try{localStorage.setItem(PK,PH)}catch(e){}
+  location.reload()});
+ pi.addEventListener('keydown',function(e){if(e.key==='Enter')pb.click()});
+ return}
+var NK='logic-lab-name',NAME='';
+try{NAME=(localStorage.getItem(NK)||'').trim()}catch(e){}
+if(!NAME){var hm=/[#&]n=([^&?]+)/.exec(location.hash);if(hm)NAME=decodeURIComponent(hm[1]).trim()}
+if(!NAME){
+ $('#net').style.display='none';$('#netmsg').style.display='none';
+ var gc=el('section','stg open'),gh=el('h2');gh.appendChild(el('small',null,'Case file'));gh.appendChild(document.createTextNode('Who is the engineer?'));gc.appendChild(gh);
+ gc.appendChild(el('p','sub','Type your first name. Your levels and your result codes are made just for you, so they only work with your name.'));
+ var gr=el('div','row'),gi=el('input');gi.type='text';gi.maxLength=20;gi.style.width='min(100%,260px)';gi.setAttribute('aria-label','Your first name');var gb=el('button','btn go','Start'),gm=el('p','msg');
+ gr.appendChild(gi);gr.appendChild(gb);gc.appendChild(gr);gc.appendChild(gm);$('#levels').appendChild(gc);
+ gb.addEventListener('click',function(){var v=gi.value.trim().replace(/\s+/g,' ');
+  if(v.length<2||!/^[A-Za-z][A-Za-z \-]*$/.test(v)){gm.className='msg bad';gm.textContent='Use 2 to 20 letters, no numbers.';return}
+  try{localStorage.setItem(NK,v)}catch(e){}
+  location.hash='n='+encodeURIComponent(v);location.reload()});
+ gi.addEventListener('keydown',function(e){if(e.key==='Enter')gb.click()});
+ return}
+var SALT='k5-Rv7Qm',SEED=parseInt(sha(NAME.toLowerCase()).substr(0,8),16);
+function lc(i){return NAME.charAt(0).toUpperCase()+'-'+sha(NAME.toLowerCase()+'|L'+i+'|'+SALT).substr(0,4).toUpperCase()}
+function mcq(parent,q,r,onRight,onWrong,pre){var d=el('div','qq');d.appendChild(el('p',null,(pre||'')+q[1]));if(q[4]){var fgd=el('div');fgd.style.cssText='background:#0A0D0B;border-radius:10px;padding:6px;margin:4px 0 8px;text-align:center';fgd.innerHTML=drawFig(q[4]);d.insertBefore(fgd,d.firstChild)}var fixed=false,wr=0,btns=[],lk=el('p','msg'),timer=null;
+ shR(r,q[2]).forEach(function(o){var b=el('button','btn opt',o);b.addEventListener('click',function(){
+  if(fixed||b.disabled)return;
+  if(sha(q[0]+'|'+o+'|'+SALT)===q[3]){fixed=true;clearInterval(timer);lk.textContent='';d.classList.add('ok');b.classList.add('go');btns.forEach(function(x){x.disabled=true});onRight(d,o)}
+  else{wr++;b.dataset.w='1';lockq();if(onWrong)onWrong(d,o)}});btns.push(b);d.appendChild(b)});
+ d.appendChild(lk);parent.appendChild(d);
+ function lockq(){var s=q.lk||10*wr;btns.forEach(function(x){x.disabled=true});clearInterval(timer);lk.className='msg bad';lk.textContent='Locked for '+s+' s. Re-read the text, then try again.';
+  timer=setInterval(function(){s--;if(s>0){lk.textContent='Locked for '+s+' s. Re-read the text, then try again.';return}
+   clearInterval(timer);lk.textContent='';
+   var rest=btns.filter(function(x){return !x.dataset.w});shR(r,rest).forEach(function(x){d.insertBefore(x,lk);x.disabled=false})},1000)}
+ return d}
+var EXQ=null,exi=0;
+function nextExtra(){if(!EXQ)EXQ=shR(mk32(SEED+55555),QB.extra);var q=EXQ[exi%EXQ.length];exi++;return q}
+function mt(n){return n+' mistake'+(n===1?'':'s')}
+/* Every wrong answer adds one more question. The level finishes only when all extra questions are answered too. */
+function Gate(r,cap,lk){var g={extra:0,mist:0,okx:0,ready:false,fired:false,cb:null,wrap:el('div'),msg:el('p','msg')};
+ g.wrap.style.cssText='display:flex;flex-direction:column;gap:12px';
+ g.wrong=function(){g.mist++;if(cap!=null&&g.extra>=cap){g.msg.className='msg bad';g.msg.textContent='Wrong answer. No more extra questions are added, but it counts as a mistake.';return}
+  g.extra++;g.msg.className='msg bad';g.msg.textContent='Wrong answer. One more question was added at the bottom.';
+  var q=nextExtra().slice();if(lk)q.lk=lk;mcq(g.wrap,q,r,function(){g.okx++;g.check()},function(){g.wrong()},'Extra question: ')};
+ g.check=function(){if(g.ready&&!g.fired&&g.okx===g.extra){g.fired=true;g.msg.className='msg good';g.msg.textContent='All questions answered.';g.cb(g.mist)}else if(g.ready&&!g.fired){g.msg.className='msg';g.msg.textContent='Answer the extra questions below to finish.'}};
+ g.finish=function(cb){g.ready=true;g.cb=cb;g.check()};
+ g.mount=function(box){box.appendChild(g.msg);box.appendChild(g.wrap)};
+ return g}
+function mcset(box,qs,r,done,label){var g=Gate(r),ok=0,msg=el('p','msg');
+ shR(r,qs).forEach(function(q,i){mcq(box,q,r,function(){ok++;msg.className='msg good';msg.textContent=ok+' of '+qs.length+' right.';if(ok===qs.length){msg.textContent='';g.finish(function(x){done(x)})}},function(){msg.className='msg bad';msg.textContent='Not that one. '+(label||'Think again.');g.wrong()},(i+1)+'. ')});
+ box.appendChild(msg);g.mount(box)}
+var DATA={"QB":{"brief":[["b1","Alarm at the Moon base! The airlock opens only if the pressure is OK AND the suit is sealed. Astronaut Sam has good pressure (ON) but a leaking suit (OFF). The picture shows his two inputs. What does the airlock do?",["It stays shut","It opens","It opens halfway","The suit repairs itself"],"b6c34a171882a46aec6fd60287cb15444e5b564e965b6affcf4b50085078784c","gate:AND:1:0:q"],["b2","The base lights stay on if (the solar panel works OR the battery works) AND the main switch is ON. Moon dust covers the solar panel (OFF), the battery works (ON), but somebody turned the main switch OFF. A = main switch, B = solar panel, C = battery. Do the lights stay on?",["No, the lights go out","Yes, the battery is enough","Yes, the solar panel is enough","Only at night"],"49ded8eb32c6b3f671655334f7fcdcf45824942e4e0ef4d6759a5765bf05de83","ckt:1:0:0:1:q"],["b3","The alarm must ring when the door is NOT locked. Right now the door IS locked (ON). What does the alarm do?",["It stays silent","It rings","It rings twice","It locks itself"],"1485a56ff1b9e29da31e876448969f41886d5a043bdfc86fe9d294458aa7edc8","gate:NOT:1:q"],["b4","Mystery box! Two wires go in: one is ON, one is OFF. The wire coming out is ON. The box holds an AND gate or an OR gate. Which one?",["An OR gate, because an AND gate would give OFF","An AND gate","We cannot tell","Neither of them"],"44646576ecc421cdfe35ae33636fba273d20acbe452ddd2a7c59d471cb500717","mys:1:0:1"],["b5","Another mystery box! Both wires go in ON and the wire out is ON. Which gates could be inside?",["An AND gate or an OR gate, both give ON","Only an AND gate","Only an OR gate","Neither of them"],"5d5fe3d547df8a5f7372ef3c62b6a510947bb3a5fbceb9bbdf167bceaea61241","mys:1:1:1"]],"think2":[["t21","An AND gate has 4 possible switch settings. Only ONE of them turns the lamp ON. Which one?",["Both switches ON","Both switches OFF","Only switch A ON","Only switch B ON"],"c75c53fba7665cd381ab766cc52a822d699aba991c835db531e336121f418579"],["t22","The Moon base airlock uses an AND gate with a sealed suit and good pressure. Why is AND the safe choice here?",["Both things must be right before the door opens","AND is faster than OR","OR would use more power","AND makes the door lighter"],"8a5ac1bca7ceedb39721e48109351998f373714a111d8f470dd1e58bc6f28bad","ico:door,lock"]],"think3":[["t31","In this circuit A is ON, B is ON and C is OFF. What does Out show?",["ON, because w1 is ON and OR needs only one","OFF, because C is OFF","OFF, because there are two gates","We cannot tell"],"098ee8d199b7d5921fe18ab67201272d2817727883efde5a2d717c47267ac450","ckt:0:1:1:0:q"],["t32","Engineers must test a circuit with 4 inputs. How many rows does its full truth table have?",["16","4","8","12"],"7f0f7fa1888d3e9b2d6eb6908bb27099ec0032343d5fc712841ddbfcd5d91921","ico:laptop,laptop"]],"think4":[["t41","A programmer tests the rule IF fuel > 10 THEN go with a fuel of 50 and says it works. The rover then stops at fuel = 10, but the plan said go at 10. Why did the test miss it?",["One example is not enough: the edge case 10 was never tested","Fuel of 50 is not a number","Rules cannot be tested","The rover was broken"],"be7ce462761572dbf856dd38a7d1bc626d683849cd0403dbe0b6df946b63c3e5","ico:rocket"],["t42","The rover has exactly 10 fuel and the rule is IF fuel > 10 THEN go. Does it go?",["No, 10 is not more than 10","Yes, 10 is enough","Only at night","It crashes"],"413cc8dfe923c4cbfebe47940d0256930e7be7bcd28d0d6a03b8f5e43e98ac2b","ico:rocket"]],"think4w":[["t4a","Why do we put brackets in IF pressure_ok AND (guard_yes OR captain_yes)?",["Without brackets the computer may group the parts differently and give another answer","Brackets make the code faster","Brackets are only decoration","Brackets turn AND into OR"],"f6ff32989785c96cd8ba374c2b3cca43b32294cba28fa22f9710fff0bdb0d0f0"],["t4b","A door rule says: needs the keycard AND the code. A student writes IF keycard OR code. Which person shows the mistake?",["Someone with only the keycard: the door opens but should stay closed","Someone with both: the door stays closed","Someone with neither: the door opens","There is no mistake"],"de7a98da8b7bcab7ba77b2d0f25ba70b17e1ebe2271d1a6f35a82813bc182ec6"]],"think8g":[["t8a","A designer writes: lose a life IF rock_hit OR NOT shield_on. The shield is OFF and no rock hits. What happens?",["The player loses a life by mistake","Nothing happens","The shield turns ON","The game ends"],"930080108788f5f635b42810c522635ebeefe4992a44a8060585132cef69bb2c"],["t8b","Why do designers test a rule with all four combinations of two conditions?",["A rule can look right for one combination and be wrong for another","It is the only way to save the game","Four is the law","It makes the game faster"],"6d7f7fdaaa622af93a9c238e2d2d932364619d227a46662972e1174f5b143a67"]],"think9":[["t91","Why do programmers trace code by hand with a table of values?",["To see what really happens line by line and find where a bug appears","Because computers cannot run code","To make the code shorter","To save the file"],"dc5b89dc35a1bb04278475d78b935e768f970b93a9fde96c9b620bba5484e164"],["t92","A WHILE loop never changes anything that its condition checks. What happens?",["It runs forever, an infinite loop","It runs once","It never runs","It stops by itself after a minute"],"049c4fd5b1a46bf5f06ad5c0764b5fad2d5ab13149a592bdf71f0605c3776013"]],"think4s":[["t4s1","You search moon OR mars. Compared with moon AND mars, you get...",["More pages, because OR accepts either word","Fewer pages","Exactly the same pages","No pages at all"],"36582a5a3a289bc81de0c54d7e002741d8568a6129202dccd426f41abe4d259d"],["t4s2","You want pages about space but not movies. Which search idea is right?",["space AND NOT movie","space OR movie","NOT space AND movie","space AND movie"],"b3ce26fbc35c29b25f194dbbf7fd3e2fd2b1794e72bc1955693027906679dd50"]],"think5":[["t51","A chatbot is asked about \"the capital city of Mars\" and gives a confident city name. What does this show?",["It predicts likely-sounding words, even when no true answer exists","Mars really has a capital","It looked the city up on a map","It is lying on purpose"],"b6991db35b614d691d89c54737a436fde08a8491544d8c45a3f3757dbf21f82d"],["t52","Why can the same question give a different answer each time?",["The model picks among likely words with a little randomness","The computer forgot the question","Someone edits every answer by hand","The chatbot is broken"],"fd395a364b236a43ea1cf680209662cd39b98c79bcdf6862f5e23e48d59b7d2c"]],"think6":[["t61","The decoder gets S1 = 1 and S0 = 0 (see the picture). Which door opens?",["D2","D1","D0","D3"],"53e105671b67acd7242630b97e1be2524260b5d346ee30049729df81777133ad","dec:2:q"],["t62","Why do programmers often prefer SWITCH to a long chain of IF, ELSE IF lines when choosing one of many?",["It picks one branch from one value, in one clear list","It runs slower on purpose","It never needs a DEFAULT","It can only handle two cases"],"259fe76ada6ad25ccf9a49a1b9f6925dc697723d35f01a995535e542ac6b081a"]],"think8":[["t81","Your rule is IF A AND B THEN heart. The picture shows only B pressed. What does the board show?",["Nothing","A heart","A smiley","An arrow"],"cb5149e2a734797e898df65802fb063fc908aa9041b2f6a51f48834fedbd3e3e","mb:0:1:0:q"],["t82","Which rule shows the heart when EITHER button is pressed, even if both are pressed?",["IF A OR B","IF A AND B","IF NOT A AND NOT B","IF A AND NOT A"],"d5f05c92c21f3a49e4ddeb11bb048839fae52f3f9aa8c5b921a851d0ea0414a2","mb:1:1:1:q"]],"board":[["p1","At the Moon base you want a light that turns on when somebody CLAPS. Which micro:bit part would you use?",["The microphone","The speaker","The LED display","The battery connector"],"13c6b15a7590b0d851bf919fdeb8af95978452d8a7f76240ecfe54ae077f33aa","ico:board"],["p2","You want an alarm that wakes up when someone SHAKES the board. Which part feels the shaking?",["The motion sensor (accelerometer)","The speaker","The gold logo","The USB port"],"95b516b57499bc8743c37af61911ae8ecd8e024423ce2ed9386ac9d9b3fa07a4","ico:board"],["p3","Which two parts can both act as a button in your program?",["Button A and the gold logo (touch)","The speaker and the microphone","The USB port and the battery","The compass and the speaker"],"e3cfa3bfe29dafb1c6711d3c9bb5bb946980a0dfcdddbf62786fc07362437fef","ico:board"],["p4","You wrote a program on your Chromebook. Where does the cable go to load it onto the micro:bit?",["The USB port","The pins","The speaker","The gold logo"],"7dfd92dcc6128b63277e000095e578e7e3b982b883c4f93d2c4dbc159a598e3d","ico:board,laptop"],["p5","Two micro:bits must pass a secret message across the room with no wires. Which part makes that possible?",["The radio","The USB port","The LED display","The gold logo"],"fd9b4d9f28ae94dea7470ab272ef65dcc536e394b4029d9ede86557f3d6f1ffe","ico:board,board"],["p6","Which of these is an OUTPUT, something the board does rather than something it senses?",["The 5 by 5 LED display","Button A","The microphone","The motion sensor"],"e2b07cf002df0b2f9cc3aeabf751145d283a7655603291707cbd88247b0b1ddc","ico:board"]],"debug":[["d1","Launch day! The rover must launch only if the fuel is full AND the oxygen is full. The code says: IF fuel_full OR oxygen_full THEN launch. The fuel is full but the oxygen tank is empty, and the rover launches anyway! What is the bug?",["OR should be AND","AND should be OR","NOT is missing","There is no bug"],"b0c3d8a68b23c1faa34198212bceb3cb4e63594eaa8a22500909eea1c5654b0d","ico:rocket,lock"],["d2","The alarm must ring if a door is open OR a window is open. The code says: IF door_open AND window_open THEN ring. A thief climbs in through an open window and nothing rings! What is the bug?",["AND should be OR","OR should be AND","The alarm is too quiet","There is no bug"],"cde6bc8188fd0861dccb6345bbea8642e2e46179d6642d7b76b487f107532df5","ico:door"],["d3","The lamp must turn ON when it is NOT bright. The code says: IF bright THEN lamp ON. It is dark in the base and the lamp stays off. What is the bug?",["NOT is missing before bright","The lamp is broken","ON should be OFF everywhere","There is no bug"],"d0b99e32a123e3559f4e060dffa11537ec598135c433a952426eaa5e2203f283","ico:moon"],["d4","A player gets a bonus at 50 points or more. The code says: IF score > 50 THEN bonus. A player finishes with exactly 50 points and gets nothing. What is the bug?",["> should be >=","> should be <","50 should be 5","There is no bug"],"da3cbf748807bff2eb98189f3bc994b801b3e2ddaf48fd4d5eadf170e20b0b7a"],["d5","The game must show GAME OVER when lives is 0. The code says: IF lives = 1 THEN show GAME OVER. Players complain they lose too early. What is wrong?",["It shows with 1 life left: 1 should be 0","It never shows","It shows at 5 lives","There is no bug"],"40a8bd476aa1d8062a584989671f6c79bc24c12264bf360ac8f0b95b43a2fa13"],["d6","The code is: IF speed < 20 THEN show SLOW, ELSE IF speed < 5 THEN show STOP. The speed is 3, the rover shows SLOW and hits the rock! What is the fix?",["Check speed < 5 first","Delete the ELSE","Change SLOW to STOP","There is no bug"],"10890c5e96236854d2ec6c0b71ac35701765ef78e0f2e56d332dce414f63defe","rov:3"],["d7","The airlock must open only if the pressure is OK AND (the guard OR the captain says yes). The code says: IF pressure_ok AND guard OR captain THEN open. The pressure is bad, the captain says yes, and the airlock opens! What is the fix?",["Add brackets: pressure_ok AND (guard OR captain)","Change AND to OR","Remove pressure_ok","There is no bug"],"1ea4da81896651549b56fae57e9f71c28b8502eafdc667e3ca2ed6ef591b2fcf","ico:door,lock"],["d8","A player must lose a life only if a rock hits AND the shield is OFF. The code says: IF rock_hit AND shield_on THEN lives = lives - 1. With the shield ON, the player loses a life! What is the bug?",["shield_on should be NOT shield_on","rock_hit should be OR","lives - 1 should be lives + 1","There is no bug"],"55e31c40d8d85f72c17465864d5bb20fbef45c9c8582e1553ce568a016b0d6ea","ico:rocket"],["d9","The game must count coins. The code says: each time a coin is touched, SET coins = 0. Players collect 20 coins and the counter still shows 0. Why?",["It resets to 0 every time: it should CHANGE coins BY 1","Coins are not real","0 should be 1","There is no bug"],"15c728fb5ee25bfde185258592f2845028934e9c54c389b916de2be63503f4dd"],["d10","The siren must stop when there is NO danger. The code says: IF NOT danger THEN siren ON. The base is safe, and the siren screams! What is the bug?",["ON should be OFF","NOT should be removed","danger should be OR","There is no bug"],"b41db06c7492ff644ea36bc229f580e6b9e5db6b8e3bb7c99edc98e092ce22dc","ico:lock"]],"revise":[["r41","The Moon base link has a high speed but a very long delay. Which job suffers most?",["A live online game","Downloading a big file","Watching a recorded video","Saving a photo"],"137c9e6a484c6c17e9a74c19814b66d69f571e5cf8e29aa670bfea2ab5ef3fa7"],["r42","You have 20 Mbps. Two people are on video calls (3 Mbps each). How many HD videos (5 Mbps each) can run too?",["2","1","4","0"],"3ef3428dcb61fe135c439faabceca0a81fc552e702b232543131a0b8e16546e0"],["r43","A phone moves from School Wi-Fi to Home Wi-Fi. Which statement is right?",["It gets a new IP address but keeps its MAC address","It keeps its IP address but gets a new MAC address","Both addresses stay the same","Both addresses change"],"e967becf6a5d033dc1ab8e897356f43da4df8316a082614e00a4150b9809af49"]],"final":[["f1","You edit a drawing and the power cuts out before you save. What is lost, and which part held it?",["The unsaved work, which was in RAM","The saved files on the SSD","The CPU itself","The monitor"],"6e4b6c18c3aaacbe826b937b16e6bab967730de34a345441139e78eb9bfa7f22"],["f2","Which part connects all the other parts of a computer together?",["The motherboard","The mouse","The speaker","The fan"],"c47269b95eb43f83d1ea0780e99cce717d4e93b07dc37628d4c45883d788d309"],["f3","A touchscreen is...",["Both an input and an output device","Only an input device","Only an output device","Neither"],"be92adde7f9f8b5fa7a058e4e46bcca0c79d99918d3678c7c899477b802000df"],["f4","Photos stay on a phone after it is switched off. Where are they kept?",["In storage","In RAM","In the CPU","In the speaker"],"04fbff8e4cd3f8df319055855e912aaf2f9c09b2abbaa521a3842078453546ee"],["f5","Why does a computer have a fan?",["The CPU gets hot and needs cooling","To make music","To store files","To connect to Wi-Fi"],"08d41db8a12e29c5882495dfedd43c7c385366b2fbc53bc5ff1701e58113d6eb"],["f6","How many different values can ONE byte (8 bits) hold?",["256","8","16","64"],"d1c6e544eb2f457a4f5d67282b55bc6e2976ecd5f00164af0bc9d16b6c5808e2"],["f7","What is the binary number 1010 in everyday numbers?",["10","12","5","101"],"c785b6c31cc701089bd07731f7e7eab2792fc0a21e1bf88fa354c57bef8ebae6"],["f8","Which binary number is 6?",["110","101","011","111"],"adce3fb53abce09f246bc9d29efcbacb94dcf3121e476ac8d7324167783e6a2c"],["f9","You add one more bit to a code. How many values can it hold compared with before?",["Twice as many","One more","Ten times as many","The same"],"baf257dce0729b40a1056f03a0516dd222f78e401f6a0fdfcdc2efcb29ecdbda"],["f10","An 8 by 8 picture uses one bit per pixel. How many bits does the picture need?",["64","16","8","88"],"2d56a3c6b1ea03ac36c76dc8eb08e76171e3187a14d3d26b26477968537dbbb3"],["f11","In a picture where each pixel is only 0 or 1, how many colors can it show?",["2","8","64","256"],"8552d2f71ec5392c7b74c305958170fb68a0699af9074339031dd4ba276cee08"],["f12","Computers store the letter A as a number in binary. Why?",["Computers only store 0s and 1s, so letters need number codes","Letters are too heavy","Binary looks nicer","Keyboards are made of numbers"],"d559d01040d2f0463c5a8351415c96947789880b742acd3acbea2de8864f22e8"],["f13","Screens mix which three colors of light to make every other color?",["Red, green and blue","Red, yellow and blue","Black, white and gray","Cyan, pink and gold"],"f188bc4a1d713ec524dcc8fa922583ff327e550d2585022cf722b55510d2099b"],["f14","00000001 plus 00000001 in binary equals...",["00000010","00000002","00000011","00001000"],"18a5efd96d7f97efd68a0bc0059bc97c8f2fef4910c187837ea8fa7491bdc74d"],["f15","You ping a website and get 40 ms, then 400 ms an hour later. What is the most likely reason?",["The network is busier or the path is longer","The website was deleted","The ping changed color","Your keyboard changed"],"79b3affa5fd8f0f8e2222e46f7b0660abfdd9ba66c532d0f368322b04215c11a"],["f16","If someone catches an encrypted message but does not have the key, what do they see?",["Nonsense they cannot read","The whole message in plain words","Only the first word","A picture of a lock"],"6017e05f3db7d83377da3f1c806fc751d7919ef0ee216667d16e9a349ea06f1b"],["f17","Which tag makes a big title on a web page?",["<h1>","<p>","<b>","<br>"],"180d2f5b1383a4d231603405bcd799de27e0d6a36c85fed7b0f3625e5490dbb9"],["f18","Which one is a closing tag?",["</b>","<b>","<b/>","b>"],"12eff663e8b60f9e2f06334830cb50c0e074ea14c8236edab71926dcf2264321"],["f19","What does <b>Moon</b> show on a web page?",["The word Moon in bold","The word <b>Moon</b> with the tags","Nothing","The word Moon crossed out"],"b3db196106a2855100b4e34170fa7cbabf2eb28726a26c94aeac0a703a503187"],["f20","Why does a packet have the address of where it is going?",["Routers read it to send the packet the right way","So the packet looks official","To make it heavier","So nobody can read it"],"24cb98bcb1cd022b9259a5a6316f7bbbd59fead3d9959281bc23cefe87da7bcd"],["f21","A 200 MB file downloads at 25 Mbps. About how many seconds?",["64","8","200","25"],"f5fa5bb60bacb16f30437eb02287a4fc57b8cf71ea5c079f899dfa0648981517"],["f22","A friend plays on a very high satellite link with 100 Mbps. Why does the game still lag?",["The delay is long even though the speed is high","100 Mbps is too slow","Satellites block games","Speed and delay are the same thing"],"067f423e01c9b1c0514a6ab2964d6eb390517f555da4a1a4faee4f202defe95b"],["f23","Which Wi-Fi band loses speed faster with distance and walls?",["5 GHz","2.4 GHz","Both exactly the same","Neither"],"04ce0693a71d6f4c1525a3acd962896f5ec396953ca456437aa6746848cf9311"],["f24","Which box gives each device in your home its own IP address?",["The router","The modem","The keyboard","The street cable"],"06bbec19520f9ac4e7c73d36177ea5653fbcad22e0bf9e9c28ed2567b092d244"],["f25","A phone moves to another Wi-Fi. Which address stays the same?",["Its MAC address","Its IP address","Both","Neither"],"945d5ef6933cc381d323304aea0c24a860b2f504e4a05114eb4a02b60e6135c8"],["f26","You want the fastest speed in the middle of a big city with towers everywhere. Which bands help most?",["Higher bands","Low bands only","No bands at all","Satellite only"],"e72a14c2cbbfac24eabd5288dc08812803db78a2cf2658d286b4cf7aa1f7fd7f"],["f27","Why do some phone models come in different versions for different countries?",["Each country uses different radio bands","The cases are different colors","Screens differ by country","Phones dislike distance"],"d189a46e4bd9af18050fd8d6b7482a06595c665941bcdd3b51af2320e1656b5c"],["f28","The address book (DNS) breaks. What can you still do?",["Open a site by typing its number address","Open any site by its name","Nothing at all","Only send email"],"12d0d92bb026897589897c046493833d2c6b0e7b91ba1b009dff19a6202c6e74"],["f29","Which situation needs LOW delay the most?",["A live online match","Downloading a movie overnight","Reading a loaded web page","Listening to a saved song"],"f79a0207e02ef9ecf4eadba1fe1026ce4bd71cbc38eb53bd57769d6fc0b94b5c"],["f30","Which one looks like an IP address?",["192.168.1.20","3C:52:82:A1:07:5F","moon.base","5G"],"2ba927ec861687cd0934629e4ef098413c0807ff28c3a5f0cd4dc6aaa409b0a2"],["f31","A ship in the middle of the ocean needs internet. Which connection fits?",["Satellite","Wired","Wi-Fi from a router on the beach","Cellular from a city tower"],"dc7edca21466290abb8cc10860f3edbaeb6fe73f4cdf8d4c38f3f62e4bfa6720"],["f32","Which pair is correct about your phone moving between networks?",["New IP address, same MAC address","Same IP address, new MAC address","New IP and new MAC address","Same IP and same MAC address on every network"],"f5cad0559200d93331b7a79a8ad563457d00dec1d809556006afb70b3320f4c1"],["g1","Switch A is ON and switch B is OFF. Which expression is ON?",["A OR B","A AND B","NOT A","NOT A AND B"],"1886172e8a8a6a4655999a8c2709d7a6a14c7fe3f9476bfd2f655b58717fb9d6","mys:1:0:1"],["g2","NOT (A AND B) is OFF only when...",["Both A and B are ON","A is OFF","B is OFF","Both are OFF"],"bddf64809890419b11ea21b61e740b2cdbac70a2e0bd62c6d28bb51df0f85cf9"],["g3","A door opens if (keycard AND code) OR master key. You have only the keycard. What happens?",["It stays closed","It opens","The alarm rings","It opens halfway"],"40d6f9662b75db30b2d4f93eed170df8be7c208fed0f3867fabc3728586cdf15","ckt:0:1:0:0:q"],["g4","The rover has 10 fuel. The rule is IF fuel >= 10 THEN go. Does it go?",["Yes","No","Only if fuel > 10","It depends on the day"],"73feb773396bb9a05aef7d54d9015a86ed4a3f4200870deeedf3e3e9f72ce808","ico:rocket"],["g5","Which input does a micro:bit have without any extra part?",["Two buttons","A joystick","A camera","A keyboard"],"0c35a1c40156c67aff2e3e82375e99e3af0908f8dcfb7f2fb16a0fb61e3f886b","ico:board"],["g6","The micro:bit 5 by 5 LED display is an...",["Output","Input","Battery","Antenna"],"4d882cf8c1c1e5251da23415982e761bc7ad5c0ce6237e17379b54213ddba1cc","mb:0:0:1"],["g7","What is pseudocode?",["Plain-language steps that look like a program","A real programming language","A secret code","A type of virus"],"a95ca0affa0f205bbae289d284fade8a1ee2071ad06a5b56058eca762548b3fb"],["g8","A is ON and B is ON. What does A AND NOT B give?",["OFF","ON","An error","Nothing can be said"],"17c34b19397782da01268b5bd67dd4789b5e2152b67a2b392c20c2007f266573","g2:2:1:1:q"],["g9","Which gate would you use if EITHER of two sensors should turn on an alarm?",["OR","AND","NOT","IF"],"dbc7e49183dcf07bf6d3b0d4999392cec2e914d5dbdd89c5f7d635d42cfd0745","gate:OR:1:0:q"],["g16","A programmer writes: shield || energy > 0. What does it mean?",["The shield is ON OR the energy is more than 0","The shield is ON AND the energy is more than 0","NOT the shield","The shield equals the energy"],"d5931819884f3b278d87a27cd9cf536ccf9bca9a3debd9b46753b42f6e2f17eb"],["g17","x = 4. What does the condition x >= 4 AND x < 4 give?",["OFF, it can never be both","ON","It depends on the day","An error"],"1b14b7a717002d819cfc0b2ff1a4f30f7ddd9914a9bfc25e4917b0d332825cc5"],["g18","n starts at 0. WHILE n < 3, add 1 to n. How many times does the loop body run?",["3","2","4","Forever"],"f270f50761a62c11d7e83c5e5a295f539ee32f10169dbf6dc1c80df378024514"],["g19","SET total = 0. Then total = total + n for n = 1, 2, 3, 4. What is total?",["10","4","24","9"],"15e04af7944608018822ad70a1b0718994e06b52f505e977c22fb9dd43ac8eb0"],["g20","What kind of value does the comparison score > 5 give?",["ON or OFF (true or false)","A number","A word","A picture"],"157ec8b6b08f03e7c76f5e116fd0aab20a27636d4372b9e7dd058743ea74030d"],["g21","SET a = 2, SET b = 7. Then SET a = b, then SET b = a. What are a and b at the end?",["Both are 7","a = 7 and b = 2","Both are 2","a = 2 and b = 7"],"9dae4026ca1b18b61a04253d177d448d30be1f285c6dfa6a0d39a8147be40dfb"],["g22","Your phone suggests the next word while you type. What is it mostly using?",["Which words usually come after the words you typed","A dictionary of definitions","Your camera","The Wi-Fi signal"],"f61bbf7c20d7c87ecc373a960ca89ec5e30e55c491cf342e5348612cba211923"],["g23","A language model learns from more and more text. What is true?",["It usually predicts likely words better, but it can still be wrong","It can never be wrong","It starts to need no computer","It becomes alive"],"3ddac769a44d289f3194a55588a0da813d2071fe90db835a4f75971fbd697b17"],["g24","You search for: moon -movie (a minus sign before movie). What does the minus mean?",["NOT: leave out pages with the word movie","OR: pages with either word","AND: both words","It makes the words bigger"],"3e470447e8644817df3f9264ef07031b1806225b22c02e0a035328f37b4b304c"],["g25","Cell B2 holds 45. Cell C2 has the formula =IF(B2>=50,\"Pass\",\"Retake\"). What does C2 show?",["Retake","Pass","Error","45"],"965ee41da0c2785903cecbb8f304ac5559a2ce32abfde11bf8431e36f2943970"],["g26","A two-step login lets you in only if the password is right AND the code from your phone is right. You know the password but have no code. What happens?",["You are NOT let in","You are let in","Only the code is checked","The account opens halfway"],"12731c8c9aad9f20d944984fc288b10f7d2ff94b7c901a19904feb277f396951"],["g10","In a program, IF lives = 0 THEN game over. What does lives = 0 do here?",["It checks whether lives is 0","It sets lives to 0 forever","It adds 0 to the score","It deletes the game"],"21df47004db3c97ef914343516dc86d7f36ba764d9fb1bbca8f48c09a624dbac"],["g11","A circuit has 4 inputs. How many rows does its full truth table have?",["16","4","8","12"],"b10a8824e33c0e198e07730d5ca665c7485b3f5fa384098da50f84a495f5f577"],["g12","In a SWITCH, CASE 2 shows Lab. The value is 2. What shows?",["Lab","Nothing","The DEFAULT line","An error"],"fc5d71af8708e7349033cfd70e57d007fe7d44e18fcb48704eb8ed76a705b1d1"],["g13","What does a decoder do?",["Turns a binary code into exactly one active output","Turns a picture into binary","Locks a message","Counts packets"],"ac0bec70b77d14ef270265c1e997a1f489fc9da7791da43ae46e7c52cc80a3ce","dec:1"],["g14","In a layered circuit, the wire between two gates is...",["The output of the first gate and the input of the next","The power cable","Always OFF","The same as the final output"],"42684000765c7d3ea3bbb95b7075b73042aab3eb12097396a45aba089cd2f457","ckt:1:1:0:1"],["g15","A SWITCH has no CASE for the value 9. What runs?",["The DEFAULT line, if there is one","The first CASE","The last CASE","The computer restarts"],"c997727bcf9e04c37676b7c5eaeac6be98cf55476b5fad06398e29376183d021"]],"extra":[["e1","A AND B: A is ON, B is ON. Result?",["ON","OFF","Unknown","Error"],"de2ac6ac15218c2439410092d41ecafafd8080f7f42dc40170e6ed4f7a01cdcc","gate:AND:1:1:q"],["e2","NOT NOT A (a double NOT). What do you get?",["The same as A","The opposite of A","Always ON","Always OFF"],"c271c1f21e4c5c17563939cc259e35e38de1a2120e3edf98885aa08b0d87f2e7"],["e3","Which rule is TRUE more often: A OR B, or A AND B?",["A OR B","A AND B","They are the same","Neither"],"318a489dfa877a7ba019e0878a0d33c2b3a45a124cb53b7299b2e8016c989b46"],["e4","The rover should stop if fuel is below 5. Which code is right?",["IF fuel < 5 THEN stop","IF fuel > 5 THEN stop","IF fuel = 5 THEN go","IF fuel < 5 THEN go"],"f66c708f38aacc3a135e291334e8aba087116554ce7aa07c270b5a0f981cdb4e","ico:rocket"],["e5","Which one is a bug?",["IF score > 10 THEN lose, when the player should WIN above 10","IF score > 10 THEN win","IF lives = 0 THEN game over","IF NOT shield THEN danger"],"d4b7e5680b5380b04cc37f49d6de477768fb8ff40a54b60c66d760749337105c"],["e6","A program checks lines in order and stops at the first one that fits. Which line should come FIRST: distance < 5 or distance < 20?",["distance < 5","distance < 20","Either, it never matters","Neither"],"7691812fe43299b1a7e298a520e5b72d53873c5938229dcc287da6855ab59b42","rov:3"],["e7","You have 40 Mbps. A game needs 10, a 4K stream needs 25 and a video call needs 3. Can all three run at once?",["Yes, together they need 38 Mbps","No, together they need 60 Mbps","No, a game alone needs 40 Mbps","Only if the delay is 0"],"cf9b993ea3303e3f316329c17b4d907e76fdfb672c36152e298e1bdf3b539393"],["e8","Which part of a micro:bit shows a smiley face?",["The LED display","The microphone","The radio","The reset button"],"eab670f35049bc10793b51f300cf6496382c5f54d2bb27b1cf5a0bebd7112903","mb:0:0:1"],["e9","A 200 MB file downloads at 25 Mbps. About how many seconds?",["64","8","200","25"],"55bc2065aafc36db1457839efe5a705bb0f289321c18ca478041880b82fcd48e"],["e10","What is 1011 in binary, in everyday numbers?",["11","13","9","101"],"212c8e29305bd628bdcd41c1045b2d370544524837b8ad6cbac0547483b1bdd4"],["e11","Which gate is OFF only when BOTH inputs are OFF?",["OR","AND","NOT","None of them"],"e65544add52a322247d02890c36b8130508704bb81840056f1a3468b8a0ce45f","gate:OR:0:0:q"],["e12","Why is a test with all 4 button combinations better than testing one?",["A rule can be right for one case and wrong for others","It is faster","It uses less power","It is never needed"],"d6a276b746ca7b91aca12817c64d7ee35c0dfdbe9b48d842d0311721909a4958","mb:1:0:0:q"],["e13","Which part of a computer holds unsaved work while it runs?",["RAM","Storage","The fan","The speaker"],"0f1853c7bcdb852e16aa20bb07d3cfd1f40bfba7c4080f8dc2efa656cfa6f3a3"],["e14","The router gives each device an IP address. Which address never changes between networks?",["The MAC address","The IP address","Both","Neither"],"6c969c4696ddcb871c4b3f98303291b9b6710f7c13938018122ddac42c71ed2f"],["e15","Player A has 300 Mbps and an 80 ms ping. Player B has 50 Mbps and a 15 ms ping. Who has the smoother online game?",["Player B","Player A","Both the same","Neither can play"],"802ddd7088544d9353422fe4a2a6e9613a32c5c84197e6b90c6509d1ce1416c3"],["e16","IF A AND B THEN heart. A is pressed, B is not. What shows?",["Nothing","A heart","A smiley","An error"],"573c8eaade815578f88b36bfa5aa97c59bae5a6f03e7e877779e043f09e81a06","mb:1:0:0:q"],["e17","Do A AND (B OR C) and (A AND B) OR C always give the same result?",["No, they can give different results","Yes, always","Only when A is OFF","Brackets are never used"],"403789c2ae441ccbc13813535802e3d045895533d46378f0cad281419dd7e596","ckt:1:0:1:1:q"],["e18","A ping of 250 ms is how many seconds?",["0.25 seconds","2.5 seconds","25 seconds","0.025 seconds"],"9403e8c6f7da0591b1dc42f3f0e20ef3f0d66ff6947360e6c534479a0f3542cc"],["e19","What does the gold logo on a micro:bit V2 do?",["It works as a touch button","It plays music","It charges the battery","It connects to Wi-Fi"],"3c61c0964ba479da7207d931c23b14d69f665f2006587a0f4b0690ea20dfe3ad","ico:board"],["e20","In pseudocode, what does ELSE mean?",["Do this when the IF was not true","Do this first, always","Stop the program","Repeat forever"],"c6a2dddbf688e4ab33f781b2f4efe7b5edb6d70a06a98da2c4b52eb641058f9f"]]},"SALT":"k5-Rv7Qm"};
+var QB=DATA.QB;
+
+
+/* ---------- pictures ---------- */
+var W='viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"';
+var I={
+laptop:'<svg '+W+'><rect x="18" y="8" width="64" height="44" rx="4" fill="#1F2722" stroke="#EDF2EA" stroke-width="3"/><rect x="24" y="14" width="52" height="32" fill="#5AA9FF"/><path d="M6 58h88l-9 12H15z" fill="#9AA79A"/></svg>',
+router:'<svg '+W+'><path class="wf" d="M38 20q12-12 24 0" stroke="#76B900" fill="none" stroke-width="3"/><path class="wf b" d="M43 27q7-7 14 0" stroke="#76B900" fill="none" stroke-width="3"/><path d="M28 46V30M72 46V30" stroke="#EDF2EA" stroke-width="4"/><rect x="10" y="46" width="80" height="24" rx="6" fill="#1F2722" stroke="#EDF2EA" stroke-width="3"/><circle class="led" cx="28" cy="58" r="3.5" fill="#76B900"/><circle class="led b" cx="40" cy="58" r="3.5" fill="#FFD166"/></svg>',
+cable:'<svg '+W+'><rect y="38" width="100" height="42" fill="#1b4a7a"/><path d="M0 38q12-8 25 0t25 0 25 0 25 0" fill="none" stroke="#5AA9FF" stroke-width="3"/><path d="M6 62h88" stroke="#FFD166" stroke-width="7" stroke-linecap="round" opacity=".35"/><path class="flow" d="M6 62h88" stroke="#FFD166" stroke-width="7"/><path d="M0 20h22l10 18" stroke="#9AA79A" stroke-width="3" fill="none"/></svg>',
+dc:'<svg '+W+'><rect x="14" y="8" width="72" height="66" fill="#1F2722" stroke="#EDF2EA" stroke-width="3"/><g fill="#0A0D0B" stroke="#5b6a5d"><rect x="22" y="16" width="56" height="12"/><rect x="22" y="33" width="56" height="12"/><rect x="22" y="50" width="56" height="12"/></g><g fill="#76B900"><circle class="led" cx="30" cy="22" r="2.5"/><circle class="led b" cx="30" cy="39" r="2.5"/><circle class="led" cx="30" cy="56" r="2.5"/></g></svg>',
+house:function(n){return '<svg '+W+'><polygon points="50,6 94,36 6,36" fill="#FF6B6B"/><rect x="14" y="36" width="72" height="38" fill="#1F2722" stroke="#EDF2EA" stroke-width="3"/><text x="50" y="64" text-anchor="middle" font-size="26" font-weight="700" fill="#FFD166" font-family="monospace">'+n+'</text></svg>'},
+lock:'<svg class="wig" '+W+'><path d="M34 38v-10a16 16 0 0 1 32 0v10" fill="none" stroke="#FFD166" stroke-width="8"/><rect x="24" y="38" width="52" height="36" rx="6" fill="#FFD166"/><circle cx="50" cy="54" r="5" fill="#0E1210"/><rect x="48" y="56" width="4" height="10" fill="#0E1210"/></svg>',
+env:'<svg '+W+'><rect x="8" y="18" width="84" height="52" rx="4" fill="#EDF2EA"/><path d="M8 20l42 30 42-30" fill="none" stroke="#5b6a5d" stroke-width="3"/></svg>',
+spy:'<svg class="wig" '+W+'><path d="M28 30h44l-7-20H35z" fill="#EDF2EA"/><rect x="22" y="28" width="56" height="6" fill="#EDF2EA"/><circle cx="50" cy="52" r="20" fill="#9AA79A"/><rect x="32" y="46" width="15" height="8" rx="3" fill="#0E1210"/><rect x="53" y="46" width="15" height="8" rx="3" fill="#0E1210"/><text x="50" y="72" text-anchor="middle" font-size="16" font-weight="700" fill="#FF6B6B" font-family="monospace">???</text></svg>',
+pk:function(n,c){return '<svg class="hop" style="animation-delay:-'+(n*.25)+'s" '+W+'><rect x="14" y="14" width="72" height="52" rx="8" fill="'+c+'"/><text x="50" y="49" text-anchor="middle" font-size="30" font-weight="700" fill="#0E1210" font-family="monospace">'+n+'</text></svg>'},
+cloud:'<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M22 46a14 14 0 0 1 4-27 18 18 0 0 1 34 2 12 12 0 0 1 2 25z" fill="#6b7a8e"/><path class="bolt" d="M44 44l-8 16h10l-6 16" stroke="#FFD166" stroke-width="5" fill="none"/></svg>'};
+function F(svg,t){return '<div class="fig">'+svg+t+'</div>'}
+function SC(){return '<div class="scene">'+[].slice.call(arguments).join('')+'</div>'}
+var AR='<div class="arr">→</div>';
+
+I.moon='<svg '+W+'><circle cx="50" cy="40" r="32" fill="#D8DEE9"/><circle cx="38" cy="30" r="6" fill="#B4BCCB"/><circle cx="60" cy="46" r="8" fill="#B4BCCB"/><circle cx="42" cy="54" r="4" fill="#B4BCCB"/></svg>';
+I.scroll='<svg '+W+'><rect x="14" y="14" width="72" height="52" fill="#E8D8A8"/><rect x="8" y="10" width="10" height="60" rx="5" fill="#b79a4a"/><rect x="82" y="10" width="10" height="60" rx="5" fill="#b79a4a"/><path d="M26 28h48M26 40h48M26 52h34" stroke="#8a7336" stroke-width="3"/></svg>';
+I.earth='<svg '+W+'><circle cx="50" cy="40" r="32" fill="#2a6fd6"/><path d="M34 26q10-6 16 2t-2 12-14 2-8-10z" fill="#3fa34d"/><path d="M58 44q10-2 12 8t-8 8-8-8z" fill="#3fa34d"/></svg>';
+I.sat='<svg '+W+'><rect x="38" y="26" width="24" height="28" rx="3" fill="#C9CED8" stroke="#EDF2EA" stroke-width="2"/><rect x="6" y="30" width="26" height="20" fill="#5AA9FF" stroke="#EDF2EA" stroke-width="2"/><rect x="68" y="30" width="26" height="20" fill="#5AA9FF" stroke="#EDF2EA" stroke-width="2"/><path d="M50 26v-10" stroke="#EDF2EA" stroke-width="3"/><circle class="led" cx="50" cy="14" r="4" fill="#FFD166"/></svg>';
+I.watch='<svg '+W+'><rect x="44" y="6" width="12" height="8" fill="#EDF2EA"/><circle cx="50" cy="44" r="28" fill="#1F2722" stroke="#EDF2EA" stroke-width="4"/><path d="M50 44V26" stroke="#FFD166" stroke-width="4"/><path d="M50 44l14 8" stroke="#5AA9FF" stroke-width="4"/></svg>';
+I.rocket='<svg '+W+'><path d="M50 6c14 12 18 30 14 46H36C32 36 36 18 50 6z" fill="#EDF2EA"/><circle cx="50" cy="30" r="7" fill="#5AA9FF"/><path d="M36 52L24 66l14-4zM64 52l12 14-14-4z" fill="#FF6B6B"/><path d="M44 54h12l-6 16z" fill="#FFD166"/></svg>';
+I.astro='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="16" y="56" width="16" height="12" rx="6" fill="#EDF2EA"/><rect x="68" y="56" width="16" height="12" rx="6" fill="#EDF2EA"/><rect x="30" y="52" width="40" height="38" rx="12" fill="#EDF2EA"/><rect x="42" y="64" width="16" height="10" rx="3" fill="#76B900"/><circle cx="50" cy="36" r="24" fill="#EDF2EA"/><rect x="34" y="26" width="32" height="22" rx="10" fill="#1b2a4a"/><circle cx="43" cy="34" r="3" fill="#fff" opacity=".7"/></svg>';
+function inn(x){return x.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}
+function FIN(){var cf='';var cols=['#FF6B6B','#FFD166','#76B900','#5AA9FF','#C08CFF'];
+ for(var i=0;i<26;i++)cf+='<rect class="cf" x="'+(14+i*26)+'" y="0" width="8" height="12" fill="'+cols[i%5]+'" style="animation-delay:-'+((i*37)%26/10)+'s"/>';
+ return '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="The Moon base is saved" style="border-radius:14px;background:#0A0F1E"><ellipse cx="350" cy="205" rx="420" ry="60" fill="#B4BCCB"/><path d="M290 150a60 60 0 0 1 120 0z" fill="#76B900" stroke="#EDF2EA" stroke-width="3"/><rect x="332" y="120" width="36" height="30" fill="#0E1210"/><path d="M470 150V80" stroke="#EDF2EA" stroke-width="4"/><path d="M470 80l36 12-36 12z" fill="#FFD166"/><svg x="170" y="70" width="110" height="110" viewBox="0 0 100 100" class="bobsvg">'+inn(I.astro)+'</svg>'+cf+'<text x="350" y="40" text-anchor="middle" font-size="26" font-weight="700" fill="#FFD166" font-family="Fredoka,sans-serif">Moon saved!</text></svg>'}
+(function(){var h=$('#hero');
+ h.innerHTML='<svg viewBox="0 0 700 150" width="100%" role="img" aria-label="A packet flies from Earth to the Moon base" style="border-radius:14px;background:#0A0F1E;border:2px solid var(--line);display:block"><g fill="#fff"><circle class="led" cx="60" cy="20" r="1.5"/><circle class="led b" cx="180" cy="120" r="1.5"/><circle class="led" cx="420" cy="24" r="2"/><circle class="led b" cx="520" cy="130" r="1.5"/><circle class="led" cx="650" cy="30" r="1.5"/><circle class="led b" cx="300" cy="136" r="1.5"/></g><svg x="14" y="28" width="120" height="96" viewBox="0 0 100 80">'+inn(I.earth)+'</svg><svg x="560" y="22" width="130" height="104" viewBox="0 0 100 80">'+inn(I.moon)+'</svg><path d="M640 54a14 14 0 0 1 28 0z" fill="#76B900"/><path id="pth" d="M110 78 Q330 -20 590 70" stroke="#5AA9FF" stroke-width="3" fill="none" class="flow"/><svg x="290" y="14" width="80" height="64" viewBox="0 0 100 80" class="bobsvg">'+inn(I.sat)+'</svg><circle r="8" fill="#FFD166" stroke="#fff" stroke-width="2"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#pth"/></animateMotion></circle><text x="350" y="146" text-anchor="middle" font-size="12" fill="#9AA79A" font-family="Nunito Sans,sans-serif">your message</text></svg>'})();
+
+function think(box,t,cb,r){var d=el('div','think');d.appendChild(el('h3',null,'Read and think'));
+ var rd=el('div','read');rd.style.cssText='flex-direction:row;align-items:center;gap:14px';
+ if(t.ico){var tic=el('div','ti');tic.innerHTML=ico(t.ico);tic.querySelector('svg').style.cssText='width:84px;height:68px';rd.appendChild(tic)}
+ var p=el('p');p.innerHTML=t.read;rd.appendChild(p);d.appendChild(rd);
+ mcset(d,t.q,r,function(x){cb(x)},'Read the text above.');box.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'})}
+/* extra icons */
+I.door='<svg '+W+'><rect x="26" y="8" width="48" height="66" fill="#3a2a1c" stroke="#EDF2EA" stroke-width="3"/><circle cx="64" cy="42" r="4" fill="#FFD166"/><rect x="34" y="16" width="32" height="14" fill="#0A0F1E"/></svg>';
+I.board='<svg '+W+'><rect x="6" y="10" width="88" height="62" rx="8" fill="#1F2722" stroke="#76B900" stroke-width="3"/><g fill="#FF6B6B"><circle cx="38" cy="28" r="3"/><circle cx="46" cy="28" r="3"/><circle cx="54" cy="28" r="3"/><circle cx="62" cy="28" r="3"/><circle cx="42" cy="38" r="3"/><circle cx="58" cy="38" r="3"/></g><circle cx="20" cy="42" r="6" fill="#EDF2EA"/><circle cx="80" cy="42" r="6" fill="#EDF2EA"/><circle cx="50" cy="60" r="4" fill="#FFD166"/></svg>';
+function dynq(id,text,opts,ans,fig){var q=[id,text,opts,sha(id+'|'+ans+'|'+SALT)];if(fig)q.push(fig);return q}
+function yn(v){return v?'YES':'NO'}
+function codeFig(lines){return 'code:'+lines.join('|')}
+
+/* ================= figures ================= */
+var GCOL='#76B900',OFFCOL='#55605a',YCOL='#FFD166',SVGNS='http://www.w3.org/2000/svg';
+function wc(v){return v?GCOL:OFFCOL}
+/* circuits: a list of gates [name, type, input1, input2]. Inputs A, B, C are the switches. */
+var GCK=[
+ {g:[['Out','AND','A','B']]},
+ {g:[['Out','OR','A','B']]},
+ {g:[['w1','NOT','B'],['Out','AND','A','w1']]},
+ {g:[['w1','NOT','A'],['Out','OR','w1','B']]},
+ {g:[['w1','OR','A','B'],['w2','AND','A','B'],['w3','NOT','w2'],['Out','AND','w1','w3']]}];
+var CIRC=[
+ {g:[['w1','AND','A','B'],['Out','OR','w1','C']]},
+ {g:[['w1','OR','B','C'],['Out','AND','A','w1']]},
+ {g:[['w1','AND','A','B'],['w2','NOT','C'],['Out','OR','w1','w2']]},
+ {g:[['w1','OR','A','B'],['w2','NOT','C'],['Out','AND','w1','w2']]}];
+function evalC(c,x){var v={A:x[0]||0,B:x[1]||0,C:x[2]||0};c.g.forEach(function(gt){var a=v[gt[2]],b=gt[3]!==undefined?v[gt[3]]:0,o;if(gt[1]==='AND')o=a&&b;else if(gt[1]==='OR')o=a||b;else o=!a;v[gt[0]]=o?1:0});return v}
+function descC(gt){return gt[1]==='NOT'?gt[0]+' = NOT '+gt[2]:gt[0]+' = '+gt[2]+' '+gt[1]+' '+gt[3]}
+function gshape(t,x,y,col){
+ if(t==='AND')return '<path d="M'+(x-30)+' '+(y-18)+'h18a18 18 0 0 1 0 36h-18z" fill="#1F2722" stroke="'+col+'" stroke-width="3"/><text x="'+(x-12)+'" y="'+(y+4)+'" font-size="10" font-weight="700" fill="#EDF2EA" text-anchor="middle">AND</text>';
+ if(t==='OR')return '<path d="M'+(x-30)+' '+(y-18)+'q12 18 0 36q30 0 44-18q-14-18-44-18z" fill="#1F2722" stroke="'+col+'" stroke-width="3"/><text x="'+(x-8)+'" y="'+(y+4)+'" font-size="10" font-weight="700" fill="#EDF2EA" text-anchor="middle">OR</text>';
+ return '<path d="M'+(x-26)+' '+(y-15)+'L'+(x+6)+' '+y+'L'+(x-26)+' '+(y+15)+'z" fill="#1F2722" stroke="'+col+'" stroke-width="3"/><circle cx="'+(x+10)+'" cy="'+y+'" r="4" fill="#1F2722" stroke="'+col+'" stroke-width="2.5"/><text x="'+(x-14)+'" y="'+(y+4)+'" font-size="8" font-weight="700" fill="#EDF2EA" text-anchor="middle">NOT</text>'}
+function drawCircuit(c,ins,vals,hide){
+ var depth={},pos={},layers={},gtype={};
+ ins.forEach(function(n){depth[n]=0});
+ c.g.forEach(function(gt){gtype[gt[0]]=gt[1];depth[gt[0]]=Math.max(depth[gt[2]],gt[3]!==undefined?depth[gt[3]]:0)+1;(layers[depth[gt[0]]]=layers[depth[gt[0]]]||[]).push(gt[0])});
+ var maxd=0;c.g.forEach(function(gt){if(depth[gt[0]]>maxd)maxd=depth[gt[0]]});
+ var H=Math.max(30+ins.length*38,110),W=70+maxd*120+80;
+ ins.forEach(function(n,i){pos[n]=[30,(H/(ins.length+1))*(i+1)]});
+ Object.keys(layers).forEach(function(d){var L=layers[d];L.forEach(function(n,k){pos[n]=[60+d*120,(H/(L.length+1))*(k+1)]})});
+ var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:'+Math.max(W,300)+'px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A logic circuit">';
+ c.g.forEach(function(gt){var to=pos[gt[0]];[[gt[2],gt[1]==='NOT'?0:-8],[gt[3],8]].forEach(function(p){if(p[0]===undefined)return;var f=pos[p[0]];var fx=f[0]+(depth[p[0]]>0?(gtype[p[0]]==='NOT'?16:14):12),x2=to[0]-30,y2=to[1]+p[1],mx=(depth[gt[0]]-depth[p[0]]>1)?x2-14:(fx+x2)/2;
+  var hid=hide&&depth[p[0]]>0;s+='<path d="M'+fx+' '+f[1]+'H'+mx+'V'+y2+'H'+x2+'" fill="none" stroke="'+(hid?OFFCOL:wc(vals[p[0]]))+'" stroke-width="3.5"'+(hid?' stroke-dasharray="6 5"':'')+'/>'})});
+ ins.forEach(function(n){var p=pos[n];s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="'+wc(vals[n])+'"/><text x="'+p[0]+'" y="'+(p[1]+4)+'" font-size="11" font-weight="700" fill="#0E1210" text-anchor="middle">'+n+'</text>'});
+ c.g.forEach(function(gt){var p=pos[gt[0]];s+=gshape(gt[1],p[0],p[1],hide?OFFCOL:wc(vals[gt[0]]));if(gt[0]!=='Out')s+='<text x="'+(p[0]+4)+'" y="'+(p[1]-24)+'" font-size="10" fill="#9fb0a5" text-anchor="middle">'+gt[0]+' = '+(hide?'?':(vals[gt[0]]?'1':'0'))+'</text>'});
+ var o=pos.Out;if(o){var ox=o[0]+(gtype.Out==='NOT'?16:14);if(hide)s+='<path d="M'+ox+' '+o[1]+'H'+(ox+26)+'" stroke="'+OFFCOL+'" stroke-width="3.5" stroke-dasharray="6 5"/><circle cx="'+(ox+40)+'" cy="'+o[1]+'" r="13" fill="#1F2722" stroke="'+YCOL+'" stroke-width="3" stroke-dasharray="4 3"/><text x="'+(ox+40)+'" y="'+(o[1]+6)+'" font-size="18" font-weight="700" fill="'+YCOL+'" text-anchor="middle">?</text><text x="'+(ox+40)+'" y="'+(o[1]+30)+'" font-size="10" font-weight="700" fill="#9fb0a5" text-anchor="middle">Out = ?</text>';else s+='<path d="M'+ox+' '+o[1]+'H'+(ox+26)+'" stroke="'+wc(vals.Out)+'" stroke-width="3.5"/><circle cx="'+(ox+40)+'" cy="'+o[1]+'" r="13" fill="'+(vals.Out?YCOL:'#1F2722')+'" stroke="'+wc(vals.Out)+'" stroke-width="3"/><text x="'+(ox+40)+'" y="'+(o[1]+30)+'" font-size="10" font-weight="700" fill="#9fb0a5" text-anchor="middle">Out = '+(vals.Out?'ON':'OFF')+'</text>'}
+ return s+'</svg>'}
+function drawMys(a,b,o){return '<svg viewBox="0 0 300 110" width="100%" style="max-width:300px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A mystery gate"><path d="M30 35H100" stroke="'+wc(a)+'" stroke-width="4"/><path d="M30 75H100" stroke="'+wc(b)+'" stroke-width="4"/><rect x="100" y="20" width="80" height="70" rx="10" fill="#1F2722" stroke="#FFD166" stroke-width="3" stroke-dasharray="6 4"/><text x="140" y="68" font-size="38" font-weight="700" fill="#FFD166" text-anchor="middle">?</text><path d="M180 55H240" stroke="'+wc(o)+'" stroke-width="4"/><circle cx="256" cy="55" r="14" fill="'+(o?YCOL:'#1F2722')+'" stroke="'+wc(o)+'" stroke-width="3"/><circle cx="20" cy="35" r="10" fill="'+wc(a)+'"/><circle cx="20" cy="75" r="10" fill="'+wc(b)+'"/><text x="20" y="39" font-size="10" font-weight="700" fill="#0E1210" text-anchor="middle">'+a+'</text><text x="20" y="79" font-size="10" font-weight="700" fill="#0E1210" text-anchor="middle">'+b+'</text><text x="256" y="92" font-size="10" font-weight="700" fill="#9fb0a5" text-anchor="middle">out '+o+'</text></svg>'}
+function drawDecoder(code,names,hide){var s='<svg viewBox="0 0 400 170" width="100%" style="max-width:420px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A decoder with four doors">',s1=(code>>1)&1,s0=code&1;
+ s+='<circle cx="22" cy="60" r="12" fill="'+wc(s1)+'"/><text x="22" y="64" font-size="11" font-weight="700" fill="#0E1210" text-anchor="middle">S1</text><circle cx="22" cy="110" r="12" fill="'+wc(s0)+'"/><text x="22" y="114" font-size="11" font-weight="700" fill="#0E1210" text-anchor="middle">S0</text>';
+ s+='<path d="M34 60H80M34 110H80" stroke="'+GCOL+'" stroke-width="3" opacity=".7"/><rect x="80" y="20" width="80" height="110" rx="10" fill="#1F2722" stroke="#FFD166" stroke-width="3"/><text x="120" y="70" font-size="13" font-weight="700" fill="#FFD166" text-anchor="middle">DECODER</text><text x="120" y="92" font-size="11" fill="#9fb0a5" text-anchor="middle">'+(hide?'S1 S0 = '+s1+s0:'code '+s1+s0+' = '+code)+'</text>';
+ for(var i=0;i<4;i++){var y=35+i*30,on=!hide&&i===code;s+='<path d="M160 '+y+'H230" stroke="'+wc(on)+'" stroke-width="3.5"/><rect x="236" y="'+(y-13)+'" width="26" height="26" rx="4" fill="'+(on?YCOL:'#3a2a1c')+'" stroke="'+(on?'#FFFFFF':'#EDF2EA')+'" stroke-width="2"/><circle cx="'+(on?250:256)+'" cy="'+y+'" r="2.5" fill="'+(on?'#0E1210':YCOL)+'"/><text x="272" y="'+(y+4)+'" font-size="11" font-weight="700" fill="'+(on?YCOL:'#9fb0a5')+'">D'+i+(names?' '+names[i]:'')+(on?'  OPEN':'')+'</text>'}
+ return s+'</svg>'}
+function drawMB(a,b,heart,hide){var HEART=[0,1,0,1,0,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,0,0,1,0,0],s='<svg viewBox="0 0 220 110" width="100%" style="max-width:300px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A micro:bit"><rect x="4" y="4" width="212" height="102" rx="12" fill="#1F2722" stroke="#76B900" stroke-width="3"/>';
+ for(var y=0;y<5;y++)for(var x=0;x<5;x++){var i=y*5+x;s+='<circle cx="'+(82+x*14)+'" cy="'+(22+y*14)+'" r="5" fill="'+(heart&&HEART[i]?'#FF4D4D':'#3a1f1f')+'"/>'}
+ if(hide)s+='<text x="110" y="64" font-size="40" font-weight="700" fill="#FFD166" text-anchor="middle">?</text>';s+='<circle cx="34" cy="55" r="16" fill="'+(a?'#76B900':'#EDF2EA')+'"/><text x="34" y="61" font-size="16" font-weight="700" fill="#0E1210" text-anchor="middle">A</text><circle cx="186" cy="55" r="16" fill="'+(b?'#76B900':'#EDF2EA')+'"/><text x="186" y="61" font-size="16" font-weight="700" fill="#0E1210" text-anchor="middle">B</text><text x="110" y="100" font-size="9" fill="#9fb0a5" text-anchor="middle">A: '+(a?'pressed':'not pressed')+'    B: '+(b?'pressed':'not pressed')+'</text></svg>';return s}
+function drawRover(d){var x2=Math.min(330,70+d*5.5);return '<svg viewBox="0 0 400 110" width="100%" style="max-width:440px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A rover and a rock"><rect x="0" y="78" width="400" height="32" fill="#2b2f33"/><path d="M0 94H400" stroke="#EDF2EA" stroke-width="2" stroke-dasharray="10 8"/><rect x="20" y="52" width="46" height="22" rx="5" fill="#5AA9FF"/><circle cx="32" cy="76" r="8" fill="#1F2722" stroke="#EDF2EA" stroke-width="2"/><circle cx="56" cy="76" r="8" fill="#1F2722" stroke="#EDF2EA" stroke-width="2"/><path d="M62 60h12v8" stroke="#EDF2EA" stroke-width="2" fill="none"/><path d="M'+x2+' 78l10-24 14 8 10-14 12 30z" fill="#8a7a6a"/><path d="M68 40H'+x2+'" stroke="#FFD166" stroke-width="2.5"/><path d="M68 34v12M'+x2+' 34v12" stroke="#FFD166" stroke-width="2"/><text x="'+((68+x2)/2)+'" y="30" font-size="13" font-weight="700" fill="#FFD166" text-anchor="middle">distance = '+d+'</text></svg>'}
+function drawGauge(v,lab,unit){var h=Math.round(v*0.9);return '<svg viewBox="0 0 220 130" width="100%" style="max-width:240px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A gauge"><rect x="50" y="10" width="40" height="100" rx="8" fill="#1F2722" stroke="#EDF2EA" stroke-width="3"/><rect x="54" y="'+(106-h)+'" width="32" height="'+h+'" rx="4" fill="'+(v<20?'#FF4D4D':v<50?YCOL:GCOL)+'"/><text x="104" y="64" font-size="16" font-weight="700" fill="#FFD166">'+lab+' = '+v+(unit||'')+'</text></svg>'}
+function drawCoins(n){var s='<svg viewBox="0 0 400 60" width="100%" style="max-width:440px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coins collected">';for(var i=0;i<n;i++){s+='<circle cx="'+(22+i*34)+'" cy="28" r="13" fill="#FFD166" stroke="#b58b1a" stroke-width="3"/><text x="'+(22+i*34)+'" y="33" font-size="13" font-weight="700" fill="#7a5a00" text-anchor="middle">+</text>'}return s+'<text x="6" y="56" font-size="11" fill="#9fb0a5">coins touched: '+n+'</text></svg>'}
+function drawFig(spec){var p=spec.split(':'),t=p[0],hide=p[p.length-1]==='q';
+ try{
+ if(t==='gate'){var nm=p[1],a=+p[2],b=+p[3]||0,c=nm==='NOT'?{g:[['Out','NOT','A']]}:{g:[['Out',nm,'A','B']]};return drawCircuit(c,nm==='NOT'?['A']:['A','B'],evalC(c,[a,b]),hide)}
+ if(t==='g2'){var c2=GCK[+p[1]],x=[+p[2],+p[3]];return drawCircuit(c2,['A','B'],evalC(c2,x),hide)}
+ if(t==='ckt'){var c3=CIRC[+p[1]],y=[+p[2],+p[3],+p[4]];return drawCircuit(c3,['A','B','C'],evalC(c3,y),hide)}
+ if(t==='mys')return drawMys(+p[1],+p[2],+p[3]);
+ if(t==='dec')return drawDecoder(+p[1],null,hide);
+ if(t==='mb')return drawMB(+p[1],+p[2],+p[3],hide);
+ if(t==='rov')return drawRover(+p[1]);
+ if(t==='code'){var ls=p.slice(1).join(':').split('|');return '<pre style="text-align:left;margin:0 auto;max-width:520px;background:#10150f;border:2px solid #2d3a2f;border-radius:10px;padding:10px 12px;font:600 14px/1.5 monospace;color:#EDF2EA;white-space:pre-wrap">'+ls.map(function(l,i){return '<span style="color:#6b7a70">'+(i+1<10?' ':'')+(i+1)+'  </span>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}).join('\n')+'</pre>'}
+ if(t==='chips'){return '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'+p.slice(1).filter(function(x){return x.indexOf('=')>0}).map(function(x){var kv=x.split('=');var on=kv[1]==='1';return '<div style="padding:6px 12px;border-radius:999px;font:700 14px monospace;color:'+(on?'#0E1210':'#cdd6cf')+';background:'+(on?GCOL:'#3a423d')+'">'+kv[0].replace(/_/g,' ')+': '+(on?'YES':'NO')+'</div>'}).join('')+'</div>'}
+ if(t==='ico'){return '<div style="display:flex;gap:12px;justify-content:center">'+p[1].split(',').map(function(n){var v=I[n];return '<div class="fig">'+(typeof v==='function'?v(''):v)+'</div>'}).join('')+'</div>'}
+ }catch(e){}
+ return ''}
+
+/* ---------- Level 1: doors and switches ---------- */
+LV.push({tag:'Level 1',title:'Doors and switches',intro:'The Moon base is run by a computer. It decides things with simple yes or no rules. Read how it works, look at the pictures, then solve 5 mini mysteries.',
+hints:['The answer is in the text. Find the key word.','AND needs both. OR needs at least one. NOT flips.','Green wire = ON (1). Gray wire = OFF (0).'],
+build:function(box,win,r){
+ var rd=el('div','read');
+ ['A computer decides with two values only: <b>ON</b> (TRUE, the binary digit 1) and <b>OFF</b> (FALSE, the binary digit 0). Remember binary from Class 2? In the pictures, a <b>green wire is ON</b> and a <b>gray wire is OFF</b>.',
+  'Every rule has <b>inputs</b> (things the computer checks), a <b>rule</b>, and an <b>output</b> (what happens). The little box that applies a rule is called a <b>gate</b>.',
+  '<b>AND</b>: the result is ON only when BOTH inputs are ON. <b>OR</b>: the result is ON when AT LEAST ONE input is ON. <b>NOT</b>: flips a value, ON becomes OFF and OFF becomes ON.'].forEach(function(t){var p=el('p');p.innerHTML=t;rd.appendChild(p)});
+ box.appendChild(rd);
+ var fg=el('div');fg.style.cssText='display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:#0A0D0B;border-radius:12px;padding:8px';
+ ['gate:AND:1:1','gate:OR:0:1','gate:NOT:0'].forEach(function(sp){var d=el('div');d.style.cssText='flex:1 1 200px;max-width:260px';d.innerHTML=drawFig(sp);fg.appendChild(d)});
+ box.appendChild(fg);
+ mcset(box,QB.brief,r,function(x){win(x)},'Look at the picture and read again.')}});
+
+/* ---------- Level 2: logic gate lab ---------- */
+var GATES=[['AND','A AND B',function(a,b){return a&&b}],['OR','A OR B',function(a,b){return a||b}],['A AND NOT B','A AND NOT B',function(a,b){return a&&!b}],['NOT A OR B','NOT A OR B',function(a,b){return !a||b}],['ONE BUT NOT BOTH','A OR B, but NOT both',function(a,b){return a!==b}]];
+LV.push({tag:'Level 2',title:'The logic gate lab',intro:'A gate takes switches in and gives one answer out. Flip the switches, watch the wires, and learn what each gate does. Then fill in the truth tables yourself.',
+hints:['Click the switches A and B to turn them ON or OFF.','Try all 4 settings for each gate: OFF-OFF, OFF-ON, ON-OFF, ON-ON.','In a table, click a cell to switch it between 0 and 1. 1 means ON.'],
+build:function(box,win,r){
+ var g=Gate(r),idx=[0,1,2+Math.floor(r()*3)],GS=idx.map(function(i){return GATES[i]}),CS=idx.map(function(i){return GCK[i]}),sel=0,A=0,B=0,seen=[{},{},{}],qd=false;
+ var tabs=el('div','row');tabs.style.gap='8px';var tbs=GS.map(function(x,i){var b=el('button','btn',x[0]);b.addEventListener('click',function(){sel=i;upd(true)});tabs.appendChild(b);return b});
+ var sw=el('div','row');var sa=el('button','btn','Switch A: OFF'),sb=el('button','btn','Switch B: OFF');sw.appendChild(sa);sw.appendChild(sb);
+ sa.addEventListener('click',function(){A=A?0:1;upd(true)});sb.addEventListener('click',function(){B=B?0:1;upd(true)});
+ var pic=el('div');pic.style.cssText='background:#0A0D0B;border-radius:12px;padding:8px;text-align:center';
+ var fm=el('p','sub');
+ var ml=el('div');ml.style.cssText='display:flex;flex-direction:column;gap:8px';
+ var items=GS.map(function(x){var m=el('div','ms');m.appendChild(el('i'));m.appendChild(el('span',null,'Try all 4 settings on the '+x[0]+' gate'));ml.appendChild(m);return m});
+ var tw=el('div');tw.style.cssText='display:none;flex-direction:column;gap:12px';
+ function upd(user){var G=GS[sel];
+  sa.textContent='Switch A: '+(A?'ON':'OFF');sb.textContent='Switch B: '+(B?'ON':'OFF');
+  tbs.forEach(function(b,i){b.classList.toggle('go',i===sel)});
+  fm.textContent='Rule: '+G[1];pic.innerHTML=drawCircuit(CS[sel],['A','B'],evalC(CS[sel],[A,B]));
+  if(user===true){seen[sel][A+''+B]=true}
+  seen.forEach(function(s,i){items[i].classList.toggle('done',Object.keys(s).length===4)});
+  if(seen.every(function(s){return Object.keys(s).length===4})&&!qd){qd=true;tables()}}
+ function tables(){tw.style.display='flex';tw.appendChild(el('p','sub','Now fill in the truth tables. A truth table lists every possible input setting and the output for each. Click a cell to switch it between 0 and 1.'));
+  var cells=[];
+  GS.forEach(function(G,gi){var d=el('div','qq');d.appendChild(el('p',null,G[0]+'  ('+G[1]+')'));var tbl=el('div');tbl.style.cssText='display:grid;grid-template-columns:repeat(3,70px);gap:6px;font:700 18px var(--mono)';
+   ['A','B','Out'].forEach(function(h){var c=el('div',null,h);c.style.color='#76B900';tbl.appendChild(c)});
+   [[0,0],[0,1],[1,0],[1,1]].forEach(function(p){tbl.appendChild(el('div',null,String(p[0])));tbl.appendChild(el('div',null,String(p[1])));
+    var b=el('button','btn','?');b.dataset.v='';b.addEventListener('click',function(){var v=b.dataset.v==='1'?'0':'1';b.dataset.v=v;b.textContent=v});tbl.appendChild(b);cells.push([b,G[2](p[0],p[1])?1:0])});
+   d.appendChild(tbl);tw.appendChild(d)});
+  var ck=el('button','btn go','Check my tables'),cm=el('p','msg');tw.appendChild(ck);tw.appendChild(cm);
+  ck.addEventListener('click',function(){var bad=0,empty=0;cells.forEach(function(c){if(c[0].dataset.v==='')empty++;else if(+c[0].dataset.v!==c[1])bad++});
+   if(empty){cm.className='msg bad';cm.textContent='Fill in every cell first.';return}
+   if(bad){cm.className='msg bad';cm.textContent=bad+' cell'+(bad===1?' is':'s are')+' wrong. Use the drawing above to check.';g.wrong();return}
+   ck.disabled=true;cells.forEach(function(c){c[0].disabled=true});cm.className='msg good';cm.textContent='All tables are right!';g.finish(function(x){win(x)})})}
+ [tabs,sw,pic,fm,ml,tw].forEach(function(n){box.appendChild(n)});g.mount(box);upd(false)}});
+
+/* ---------- Level 3: layers of logic ---------- */
+LV.push({tag:'Level 3',title:'Layers of logic',intro:'Real circuits put gates in layers: the answer of one gate goes into the next gate. This is multi-level logic. First play with a layered circuit, then fill in its truth table.',
+hints:['Work layer by layer: find w1 first, then the next wire, then Out.','Click the switches A, B and C. Watch every wire change color.','Three inputs have 8 settings. In the table, work out each row, one at a time.'],
+build:function(box,win,r){
+ var g=Gate(r),cs=shR(r,CIRC).slice(0,2),C0=cs[0],S=[0,0,0],seen={},qd=false;
+ var rd=el('div','read');
+ ['<b>Multi-level logic</b>: a wire carries the answer of one gate into the next gate. Work from the left: first layer, then the next layer.',
+  'A <b>truth table</b> lists every possible setting of the inputs and the output for each one. With <b>n</b> inputs there are <b>2 to the power n</b> rows: 2 inputs have 4 rows, 3 inputs have 8 rows.'].forEach(function(t){var p=el('p');p.innerHTML=t;rd.appendChild(p)});
+ var sw=el('div','row'),sbs=['A','B','C'].map(function(n,i){var b=el('button','btn','Switch '+n+': OFF');b.addEventListener('click',function(){S[i]=S[i]?0:1;upd(true)});sw.appendChild(b);return b});
+ var pic=el('div');pic.style.cssText='background:#0A0D0B;border-radius:12px;padding:8px;text-align:center';
+ var ml=el('div');ml.style.cssText='display:flex;flex-direction:column;gap:8px';var m1=el('div','ms');m1.appendChild(el('i'));m1.appendChild(el('span',null,'Try all 8 settings of A, B and C'));ml.appendChild(m1);
+ var tw=el('div');tw.style.cssText='display:none;flex-direction:column;gap:12px';
+ function upd(user){sbs.forEach(function(b,i){b.textContent='Switch '+['A','B','C'][i]+': '+(S[i]?'ON':'OFF')});
+  pic.innerHTML=drawCircuit(C0,['A','B','C'],evalC(C0,S));
+  if(user===true)seen[S.join('')]=true;var n=Object.keys(seen).length;m1.classList.toggle('done',n===8);
+  if(n===8&&!qd){qd=true;tables()}}
+ function tables(){tw.style.display='flex';tw.appendChild(el('p','sub','Now fill in the truth table of each circuit. Click a cell to switch it between 0 and 1.'));var cells=[];
+  cs.forEach(function(c,ci){var d=el('div','qq');d.appendChild(el('p',null,'Circuit '+(ci+1)+':   '+c.g.map(descC).join('   then   ')));
+   var fp=el('div');fp.style.cssText='background:#0A0D0B;border-radius:10px;padding:6px;text-align:center';fp.innerHTML=drawCircuit(c,['A','B','C'],evalC(c,[0,0,0]));d.appendChild(fp);
+   var tbl=el('div');tbl.style.cssText='display:grid;grid-template-columns:repeat(4,64px);gap:6px;font:700 18px var(--mono)';
+   ['A','B','C','Out'].forEach(function(h){var x=el('div',null,h);x.style.color='#76B900';tbl.appendChild(x)});
+   for(var m=0;m<8;m++){var x=[(m>>2)&1,(m>>1)&1,m&1];x.forEach(function(bit){tbl.appendChild(el('div',null,String(bit)))});
+    (function(b){b.dataset.v='';b.addEventListener('click',function(){var nv=b.dataset.v==='1'?'0':'1';b.dataset.v=nv;b.textContent=nv});tbl.appendChild(b);cells.push([b,evalC(c,x).Out?1:0])})(el('button','btn','?'))}
+   d.appendChild(tbl);tw.appendChild(d)});
+  var ck=el('button','btn go','Check my tables'),cm=el('p','msg');tw.appendChild(ck);tw.appendChild(cm);
+  ck.addEventListener('click',function(){var bad=0,empty=0;cells.forEach(function(c){if(c[0].dataset.v==='')empty++;else if(+c[0].dataset.v!==c[1])bad++});
+   if(empty){cm.className='msg bad';cm.textContent='Fill in every cell first.';return}
+   if(bad){cm.className='msg bad';cm.textContent=bad+' cell'+(bad===1?' is':'s are')+' wrong. Work layer by layer.';g.wrong();return}
+   ck.disabled=true;cells.forEach(function(c){c[0].disabled=true});cm.className='msg good';cm.textContent='Both tables are right!';g.finish(function(x){win(x)})})}
+ [rd,sw,pic,ml,tw].forEach(function(n){box.appendChild(n)});g.mount(box);upd(false)}});
+
+/* ---------- Level 4: search like a pro ---------- */
+var PAGES=[[1,'Moon base rover photos','moon base rover photos'],[2,'Moon landing movie review','moon landing movie review'],[3,'Mars rover news','mars rover news'],[4,'Mars colony movie trailer','mars colony movie trailer'],[5,'Moon phases for kids','moon phases kids'],[6,'Mars facts for kids','mars facts kids'],[7,'Rocket launch video','rocket launch video'],[8,'Rocket homework help','rocket homework help'],[9,'Moon rocks for kids','moon rocks kids'],[10,'Rocks and minerals homework','rocks minerals homework'],[11,'Mars rocks news','mars rocks news'],[12,'Space movie night for kids','space movie kids']];
+function evalTokens(tk,words){var i=0;function bad(){throw new Error('syntax')}
+ function pOr(){var v=pAnd();while(tk[i]==='OR'){i++;var w=pAnd();v=v||w}return v}
+ function pAnd(){var v=pNot();while(tk[i]==='AND'){i++;var w=pNot();v=v&&w}return v}
+ function pNot(){if(tk[i]==='NOT'){i++;return !pNot()}return pPrim()}
+ function pPrim(){var t=tk[i];if(t===undefined||t==='AND'||t==='OR'||t===')'||t==='NOT')bad();if(t==='('){i++;var v=pOr();if(tk[i]!==')')bad();i++;return v}i++;return words.indexOf(t)>=0}
+ var v=pOr();if(i!==tk.length)bad();return v}
+function searchSet(tk){try{var ids=[];PAGES.forEach(function(p){if(evalTokens(tk,p[2].split(' ')))ids.push(p[0])});return ids}catch(e){return null}}
+var SMS=[
+ {t:'Find the pages about the MOON and ROVERS.',canon:['moon','AND','rover'],terms:['moon','mars','rover','movie','kids']},
+ {t:'Find the pages about the MOON or MARS (either one is fine).',canon:['moon','OR','mars'],terms:['moon','mars','rover','rocket','kids']},
+ {t:'Find the pages about MARS, but NOT the movies.',canon:['mars','AND','NOT','movie'],terms:['mars','moon','movie','news','kids']},
+ {t:'Find the pages about the MOON or MARS that are FOR KIDS.',canon:['(','moon','OR','mars',')','AND','kids'],terms:['moon','mars','kids','movie','rocks']},
+ {t:'Find the pages about ROCKETS or ROCKS, but NOT homework.',canon:['(','rocket','OR','rocks',')','AND','NOT','homework'],terms:['rocket','rocks','homework','movie','kids']},
+ {t:'Find the pages about the MOON, but NOT movies and NOT rovers.',canon:['moon','AND','NOT','(','movie','OR','rover',')'],terms:['moon','movie','rover','mars','kids']}];
+LV.push({tag:'Level 4',title:'Search like a pro',intro:'Search engines use the same AND, OR and NOT logic. Build a search with the buttons and make it find exactly the right pages. This helps with homework research too.',
+hints:['AND narrows the search (fewer pages). OR widens it (more pages).','NOT removes pages. Brackets decide what is grouped together.','Read the mission again. Which words must be there? Which must not?'],
+build:function(box,win,r){
+ var g=Gate(r),ms=shR(r,SMS.slice(0,3)).slice(0,1).concat(shR(r,SMS.slice(3)).slice(0,2)),okc=0;
+ var rd=el('div','read');
+ ['Search engines use <b>logic</b>. A space between two words means <b>AND</b>: pages with both words. <b>OR</b> gives pages with either word. A minus sign before a word, like <b>-movie</b>, means <b>NOT</b>. Quotes find an exact phrase: <b>"moon base"</b>. Brackets group parts: <b>(moon OR mars) kids</b>.',
+  'Here is a mini search engine with 12 pages. Click the buttons to build a search. The matching pages appear at once.'].forEach(function(t){var p=el('p');p.innerHTML=t;rd.appendChild(p)});
+ box.appendChild(rd);
+ ms.forEach(function(M,mi){var d=el('div','qq');d.appendChild(el('p',null,'Mission '+(mi+1)+': '+M.t));
+  var tk=[],target=searchSet(M.canon),pal=el('div','row');pal.style.gap='6px';
+  var q=el('div','res');q.style.cssText+=';font-size:16px;min-height:34px';var rs=el('div');rs.style.cssText='display:flex;flex-direction:column;gap:3px;font-size:14px';var tm=el('p','msg');
+  function render(){q.textContent=tk.length?tk.join(' '):'(your search is empty)';var set=searchSet(tk);rs.innerHTML='';
+   if(!tk.length){rs.appendChild(el('p','sub','Click words and AND, OR, NOT, brackets to build your search.'));return}
+   if(set===null){rs.appendChild(el('p','sub','The search is not complete yet. Check the words and brackets.'));return}
+   rs.appendChild(el('p','sub','This search finds '+set.length+' page'+(set.length===1?'':'s')+':'));
+   set.forEach(function(id){var pg=PAGES.filter(function(x){return x[0]===id})[0];rs.appendChild(el('span',null,'• '+pg[1]))})}
+  function add(t){return function(){if(d.classList.contains('ok'))return;tk.push(t);render()}}
+  M.terms.concat(['AND','OR','NOT','(',')']).forEach(function(t){var b=el('button','btn',t);if(t==='AND'||t==='OR'||t==='NOT'||t==='('||t===')')b.classList.add('go');b.addEventListener('click',add(t));pal.appendChild(b)});
+  var ctl=el('div','row'),bk=el('button','btn','Undo'),cl=el('button','btn','Clear'),ck=el('button','btn go','This is my search');
+  bk.addEventListener('click',function(){if(!d.classList.contains('ok')){tk.pop();render()}});cl.addEventListener('click',function(){if(!d.classList.contains('ok')){tk.length=0;render()}});
+  ck.addEventListener('click',function(){if(d.classList.contains('ok'))return;var set=searchSet(tk);
+   if(!tk.length||set===null){tm.className='msg bad';tm.textContent='Build a complete search first.';return}
+   if(set.join(',')===target.join(',')){d.classList.add('ok');tm.className='msg good';tm.textContent='Perfect! It finds exactly the right '+target.length+' pages.';okc++;if(okc===ms.length)g.finish(function(x){win(x)});return}
+   tm.className='msg bad';tm.textContent='Not yet. Your search finds '+set.length+' pages but it should find '+target.length+'. Check AND, OR, NOT and the brackets.';g.wrong()});
+  ctl.appendChild(bk);ctl.appendChild(cl);ctl.appendChild(ck);
+  [pal,q,rs,ctl,tm].forEach(function(n){d.appendChild(n)});box.appendChild(d);render()});
+ g.mount(box)}});
+
+/* ---------- Level 4: find the bug ---------- */
+LV.push({tag:'Level 5',title:'Find the bug',intro:'Something went wrong at the Moon base! Programmers make mistakes. A mistake in a program is a bug. Read the story and the code, then find the fix.',
+hints:['Compare the goal with the code, word by word.','Wrong AND or OR is a very common bug. So is a missing NOT.','Test the code with the example in the story: what would it really do?'],
+build:function(box,win,r){
+ var g=Gate(r),qs=shR(r,QB.debug).slice(0,5),ok=0,qb=el('div');qb.style.cssText='display:flex;flex-direction:column;gap:12px';box.appendChild(qb);
+ qs.forEach(function(q,i){mcq(qb,q,r,function(){ok++;if(ok===5)g.finish(function(x){win(x)})},function(){g.wrong()},(i+1)+'. ')});
+ g.mount(box)}});
+
+/* ---------- Level 5: predict the next word (a hint of LLMs) ---------- */
+var LLMC=[
+ ['the moon base has a rover','the moon base has a lab','the rover drives on the moon','the rover drives to the lab','the lab is in the moon base','the moon base is on the moon','the moon is bright','the rover is on the moon'],
+ ['the class is in a lab','the class is on time','the class has a plan','the teacher has a laptop','the teacher is in a lab','the lab has a laptop','the plan is in a lab','the class is in a lab'],
+ ['the star is bright','the star is far','the star has a planet','the planet has a moon','the planet has a ring','the rocket is on the pad','the pad has a rocket','the star is bright']];
+function bigrams(S){var m={};S.forEach(function(line){var w=line.split(' ');for(var i=0;i<w.length-1;i++){var a=w[i],b=w[i+1];m[a]=m[a]||{};m[a][b]=(m[a][b]||0)+1}});return m}
+function nextList(m,w){var o=m[w]||{},k=Object.keys(o).sort(function(a,b){return o[b]-o[a]||(a<b?-1:1)});return {list:k,cnt:o,unique:k.length>=2&&o[k[0]]>o[k[1]]}}
+function barsHTML(cnt,list,w){var mx=Math.max.apply(null,list.map(function(k){return cnt[k]}));return '<div style="max-width:420px;margin:6px auto;text-align:left">'+list.map(function(k){return '<div style="display:flex;align-items:center;gap:8px;margin:3px 0;font:700 14px monospace"><span style="width:80px;color:#EDF2EA">'+k+'</span><span style="height:16px;border-radius:4px;background:#76B900;width:'+Math.round(cnt[k]/mx*200)+'px"></span><span style="color:#FFD166">'+cnt[k]+'</span></div>'}).join('')+'</div>'}
+LV.push({tag:'Level 6',title:'Predict the next word',intro:'Your phone suggests the next word while you type. Chatbots do the same thing on a giant scale. Today YOU are the model: count the words, then pick the next word, one step at a time.',
+hints:['Look at the sentences. Count how often one word comes right after another.','The model picks the word that most often follows the last word.','Count the pairs, for example "the moon", in every sentence.'],
+build:function(box,win,r){
+ var C=shR(r,LLMC)[0],M=bigrams(C),g=Gate(r),qb=el('div');qb.style.cssText='display:flex;flex-direction:column;gap:12px';
+ var rd=el('div','read');
+ ['An <b>LLM</b> (large language model) is a program that predicts the <b>next word</b>. It learned from a huge amount of text which words usually come after which. Your phone keyboard does a tiny version of this when it suggests the next word.',
+  'Here is a tiny training text. A model that has only read these sentences counts which word follows which. Then it writes by choosing the most likely next word, again and again.'].forEach(function(t){var p=el('p');p.innerHTML=t;rd.appendChild(p)});
+ var tx=el('div','read');tx.style.cssText+=';font-family:var(--mono);white-space:pre';tx.textContent=C.join('\n');
+ var out=el('div','res');out.appendChild(el('small',null,'Text written by the model'));var ot=document.createTextNode('the');out.appendChild(ot);
+ [rd,tx,out,qb].forEach(function(n){box.appendChild(n)});g.mount(box);
+ var cur='the',steps=0,maxSteps=4;
+ function step(){var nl=nextList(M,cur);if(steps>=maxSteps||!nl.unique||nl.list.length<2){return done()}
+  var opts=nl.list.slice(0,4),w=cur,top=nl.list[0],sofar=ot.textContent;
+  var q=dynq('lm'+steps,'The model has written: "'+sofar+'". Which word will it pick next? It picks the word that comes most often after "'+w+'" in the sentences above.',opts,top);
+  mcq(qb,q,r,function(dd){var ch=el('div');ch.innerHTML='<div style="font-size:13px;color:#9fb0a5;text-align:center">How often each word follows "'+w+'":</div>'+barsHTML(nl.cnt,nl.list.slice(0,5),w);dd.appendChild(ch);ot.textContent=sofar+' '+top;cur=top;steps++;step()},function(){g.wrong()},(steps+2)+'. ')}
+ function done(){var m=el('div','read');m.appendChild(el('p',null,'Now you know how it works. If a model ALWAYS picks the most likely word, it tends to repeat itself. Real chatbots add a little randomness, so the same question can get different answers. And the model only predicts likely words. It does not check facts, so it can sound sure and still be wrong.'));qb.appendChild(m);g.finish(function(x){win(x)})}
+ /* part 1: count */
+ var f1=nextList(M,'the'),pickw=f1.list[Math.min(1,f1.list.length-1)],ans=f1.cnt[pickw];
+ var d=el('div','qq');d.appendChild(el('p',null,'1. Count: how many times does the word "'+pickw+'" come right after "the" in the sentences above?'));
+ var rr=el('div','row'),inp=document.createElement('input');inp.type='text';inp.inputMode='numeric';inp.style.width='min(100%,140px)';inp.setAttribute('aria-label','Your count');var bb=el('button','btn go','Check'),mm=el('p','msg'),wr=0,tm=null;rr.appendChild(inp);rr.appendChild(bb);d.appendChild(rr);d.appendChild(mm);qb.appendChild(d);
+ bb.addEventListener('click',function(){var v=parseInt(inp.value,10);if(isNaN(v)){mm.className='msg bad';mm.textContent='Type a number.';return}
+  if(v===ans){inp.disabled=true;bb.disabled=true;d.classList.add('ok');mm.className='msg good';mm.textContent='Right! The model counts like this for every pair of words.';step()}
+  else{wr++;mm.className='msg bad';mm.textContent='Not yet. Look for "the '+pickw+'" in every sentence. Count each one.';g.wrong();var sec=5*wr;bb.disabled=true;clearInterval(tm);tm=setInterval(function(){sec--;if(sec<=0){clearInterval(tm);bb.disabled=false}},1000)}});
+ inp.addEventListener('keydown',function(e){if(e.key==='Enter')bb.click()})}});
+
+/* ---------- Level 6: the decoder (switch statement) ---------- */
+LV.push({tag:'Level 7',title:'The decoder: one of many',intro:'A decoder reads a binary code and turns ON exactly ONE output. Programmers do the same with a switch statement. Pick a code and see which door opens.',
+hints:['Binary 00 is 0, 01 is 1, 10 is 2, 11 is 3.','Exactly one door is ON for each code.','In the switch, find the CASE with the same number as the code.'],
+build:function(box,win,r){
+ var NM=shR(r,['Airlock','Lab','Garage','Greenhouse']),s1=0,s0=0,seen={},qd=false,g=Gate(r);
+ var rd=el('div','read');
+ ['A <b>decoder</b> takes a binary code on its inputs and turns ON exactly <b>one</b> output line. Two inputs make 4 codes (00, 01, 10, 11 = 0, 1, 2, 3), so they can choose between 4 outputs. Three inputs choose between 8.',
+  'Programmers have the same idea: a <b>SWITCH</b> statement looks at one value and runs only the <b>CASE</b> that matches. It is neater than a long IF, ELSE IF, ELSE IF chain. <b>DEFAULT</b> runs when no CASE matches.'].forEach(function(t){var p=el('p');p.innerHTML=t;rd.appendChild(p)});
+ var sw=el('div','row'),b1=el('button','btn','Input S1: 0'),b0=el('button','btn','Input S0: 0');sw.appendChild(b1);sw.appendChild(b0);
+ var pic=el('div');pic.style.cssText='background:#0A0D0B;border-radius:12px;padding:8px;text-align:center';
+ var ml=el('div');ml.style.cssText='display:flex;flex-direction:column;gap:8px';var m1=el('div','ms');m1.appendChild(el('i'));m1.appendChild(el('span',null,'Open all 4 doors, one at a time, with the two inputs'));ml.appendChild(m1);
+ var qb=el('div');qb.style.cssText='display:none;flex-direction:column;gap:12px';
+ function upd(user){var code=s1*2+s0;b1.textContent='Input S1: '+s1;b0.textContent='Input S0: '+s0;pic.innerHTML=drawDecoder(code,NM);
+  if(user===true)seen[code]=true;var n=Object.keys(seen).length;m1.classList.toggle('done',n===4);if(n===4&&!qd){qd=true;ask()}}
+ b1.addEventListener('click',function(){s1=s1?0:1;upd(true)});b0.addEventListener('click',function(){s0=s0?0:1;upd(true)});
+ function ask(){qb.style.display='flex';var need=3,ok=0;function step(){ok++;if(ok===need)g.finish(function(x){win(x)})}
+  qb.appendChild(el('p','sub','1. Fill in the decoder table: for each code, which output turns ON?'));
+  var tb=el('div','qq'),sels=[];[0,1,2,3].forEach(function(c){var row=el('div','row');row.appendChild(el('span',null,'S1 S0 = '+(c>>1)+(c&1)+'  (code '+c+')  turns ON  '));var sel=document.createElement('select');sel.setAttribute('aria-label','Output for code '+c);['Choose…','D0','D1','D2','D3'].forEach(function(o){var op=document.createElement('option');op.textContent=o;sel.appendChild(op)});row.appendChild(sel);tb.appendChild(row);sels.push(sel)});
+  var ck=el('button','btn go','Check my table'),cm=el('p','msg');tb.appendChild(ck);tb.appendChild(cm);qb.appendChild(tb);
+  ck.addEventListener('click',function(){var bad=0,emp=0;sels.forEach(function(s,c){if(s.value==='Choose…'||s.value==='')emp++;else if(s.value!=='D'+c)bad++});
+   if(emp){cm.className='msg bad';cm.textContent='Choose an output for every code.';return}
+   if(bad){cm.className='msg bad';cm.textContent=bad+' row'+(bad===1?' is':'s are')+' wrong. Use the doors above to check.';g.wrong();return}
+   ck.disabled=true;sels.forEach(function(s){s.disabled=true});cm.className='msg good';cm.textContent='Right!';step()});
+  qb.appendChild(el('p','sub','2. Now the same idea as program code. Read this switch statement.'));
+  var code=el('div','read');code.style.fontFamily='var(--mono)';code.style.whiteSpace='pre';code.textContent='SWITCH door_code\n  CASE 0: OPEN '+NM[0]+'\n  CASE 1: OPEN '+NM[1]+'\n  CASE 2: OPEN '+NM[2]+'\n  CASE 3: OPEN '+NM[3]+'\n  DEFAULT: SHOW "Unknown door"\nEND SWITCH';qb.appendChild(code);
+  var k=Math.floor(r()*4);
+  mcq(qb,dynq('sw1','door_code = '+k+'. Which door opens?',NM.concat(['Nothing opens']),NM[k],'dec:'+k+':q'),r,function(){step()},function(){g.wrong()},'3. ');
+  mcq(qb,dynq('sw2','The base computer sends door_code = 7 by mistake. What happens?',['"Unknown door" is shown',NM[0]+' opens','Nothing happens and there is no error','The program stops'],'"Unknown door" is shown'),r,function(){step()},function(){g.wrong()},'4. ')}
+ [rd,sw,pic,ml,qb].forEach(function(n){box.appendChild(n)});g.mount(box);upd(false)}});
+
+/* ---------- Level 8: game designer ---------- */
+var GMS=[
+ {t:'In your game, the player loses a life only if a rock hits AND the shield is OFF.',v:['rock_hit','shield_on'],a:'lose a life',f:function(a,b){return a&&!b},ic:'rocket'},
+ {t:'Your phone turns on Do Not Disturb if it is night OR you are in class.',v:['night','in_class'],a:'turn on Do Not Disturb',f:function(a,b){return a||b},ic:'moon'},
+ {t:'Your phone warns you if the battery is low AND it is NOT charging.',v:['battery_low','charging'],a:'show a warning',f:function(a,b){return a&&!b},ic:'laptop'},
+ {t:'An account lets you in only if the password is right AND the code from your phone is right (two-step login).',v:['password_ok','code_ok'],a:'let you in',f:function(a,b){return a&&b},ic:'lock'},
+ {t:'You pack an umbrella if rain is expected AND you do NOT have a hood.',v:['rain_expected','have_hood'],a:'pack an umbrella',f:function(a,b){return a&&!b},ic:'cloud'},
+ {t:'In your game, the rover brakes if a rock is close AND the speed is high.',v:['rock_close','speed_high'],a:'brake',f:function(a,b){return a&&b},ic:'rocket'}];
+LV.push({tag:'Level 8',title:'Write the rules: games and daily life',intro:'The same IF rules run games, phones and logins. Each mission gives a rule in words. Build the IF line with the menus, then test all four cases of its two conditions.',
+hints:['The two conditions come from the sentence. Is there a NOT in it?','AND needs both conditions ON. OR needs at least one.','Use Test all 4 and compare each line with the sentence.'],
+build:function(box,win,r){
+ var g=Gate(r),ms=shR(r,GMS).slice(0,3),okc=0,need=ms.length+2;
+ function fin(){okc++;if(okc===need)g.finish(function(x){win(x)})}
+ var rd0=el('div','read');['A rule in words becomes an <b>IF line</b>: <b>IF keycard AND code THEN open</b>. The part between IF and THEN is the <b>condition</b>.','Real programming languages use <b>symbols</b>: AND is <b>&&</b>, OR is <b>||</b> and NOT is <b>!</b>. So keycard AND NOT alarm_on is written <b>keycard && !alarm_on</b>. You will type these in MakeCode soon.'].forEach(function(t){var p=el('p');p.innerHTML=t;rd0.appendChild(p)});box.appendChild(rd0);
+ var sqb=el('div');sqb.style.cssText='display:flex;flex-direction:column;gap:12px';box.appendChild(sqb);
+ mcq(sqb,dynq('sy1','In many programming languages, which symbol means AND?',['&&','||','!','=='],'&&'),r,function(){fin()},function(){g.wrong()},'1. ');
+ mcq(sqb,dynq('sy2','A programmer writes: door_open && !alarm_on. Which sentence means the same?',['The door is open AND the alarm is NOT on','The door is open OR the alarm is on','The door is NOT open AND the alarm is on','The door is open AND the alarm is on'],'The door is open AND the alarm is NOT on'),r,function(){fin()},function(){g.wrong()},'2. ');
+ ms.forEach(function(M,mi){var d=el('div','qq');var top=el('div');top.style.cssText='display:flex;gap:12px;align-items:center';var ic=el('div','fig');var sv=I[M.ic];ic.innerHTML=typeof sv==='function'?sv(''):sv;top.appendChild(ic);top.appendChild(el('p',null,'Mission '+(mi+1)+': '+M.t));d.appendChild(top);
+  var opts=[[M.v[0],function(a,b){return a}],['NOT '+M.v[0],function(a,b){return !a}],[M.v[1],function(a,b){return b}],['NOT '+M.v[1],function(a,b){return !b}]];
+  function mkSel(lab){var sel=document.createElement('select');sel.setAttribute('aria-label',lab);var o0=document.createElement('option');o0.textContent='Choose…';sel.appendChild(o0);shR(r,opts).forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[0];sel.appendChild(op)});return sel}
+  var rr=el('div','row');rr.style.gap='8px';rr.appendChild(el('span',null,'IF'));var s1=mkSel('First condition');rr.appendChild(s1);var so=document.createElement('select');so.setAttribute('aria-label','AND or OR');['Choose…','AND','OR'].forEach(function(o){var op=document.createElement('option');op.textContent=o;so.appendChild(op)});rr.appendChild(so);var s2=mkSel('Second condition');rr.appendChild(s2);rr.appendChild(el('span',null,'THEN '+M.a));d.appendChild(rr);
+  var tb=el('button','btn go','Test all 4'),tm=el('p','msg'),res=el('p','sub'),done=false;res.style.whiteSpace='pre-line';
+  tb.addEventListener('click',function(){if(done)return;var o1=opts.filter(function(o){return o[0]===s1.value})[0],o2=opts.filter(function(o){return o[0]===s2.value})[0];
+   if(!o1||!o2||(so.value!=='AND'&&so.value!=='OR')){tm.className='msg bad';tm.textContent='Choose both conditions and AND or OR first.';return}
+   if(o1[0]===o2[0]||o1[0].replace('NOT ','')===o2[0].replace('NOT ','')){tm.className='msg bad';tm.textContent='Use the two different conditions of the sentence.';return}
+   var bad=0,lines=[];[[0,0],[0,1],[1,0],[1,1]].forEach(function(p){var x=o1[1](p[0],p[1]),y=o2[1](p[0],p[1]),got=so.value==='AND'?(x&&y):(x||y),want=M.f(p[0],p[1]);lines.push(M.v[0]+'='+(p[0]?'YES':'NO')+', '+M.v[1]+'='+(p[1]?'YES':'NO')+':  your rule says '+(got?'YES':'NO')+(!!got===!!want?'':'   (the sentence says '+(want?'YES':'NO')+')'));if(!!got!==!!want)bad++});
+   res.textContent=lines.join('\n');
+   if(bad){tm.className='msg bad';tm.textContent='Not yet: '+bad+' of 4 cases are wrong.';g.wrong();return}
+   done=true;[s1,so,s2].forEach(function(s){s.disabled=true});tb.disabled=true;d.classList.add('ok');tm.className='msg good';tm.textContent='Mission complete!';fin()});
+  d.appendChild(tb);d.appendChild(tm);d.appendChild(res);box.appendChild(d)});
+ g.mount(box)}});
+
+/* ---------- Level 9: trace the code ---------- */
+LV.push({tag:'Level 9',title:'Trace the code',intro:'Tracing means doing what the computer does: line by line, with the real values. Read each program in the box and say what it shows.',
+hints:['Write down each variable and change it line by line.','A comparison like score >= 50 is either ON or OFF. Check the first IF that is ON.','For a loop, repeat the lines inside until the condition is OFF.'],
+build:function(box,win,r){
+ var g=Gate(r),ok=0,qb=el('div');
+ function pick(a){return a[Math.floor(r()*a.length)]}
+ function uniq(a){var o=[];a.forEach(function(x){if(o.indexOf(String(x))<0)o.push(String(x))});return o}
+ var rd=el('div','read');
+ ['<b>Variables</b> hold values: SET score = 40 stores 40 in score. A <b>comparison</b> such as score >= 50 gives ON or OFF. The signs are <b>&lt;</b> less, <b>&gt;</b> more, <b>&lt;=</b> less or equal, <b>&gt;=</b> more or equal, <b>==</b> equal and <b>!=</b> not equal.',
+  'A <b>WHILE loop</b> repeats its lines again and again while its condition is ON. Something inside the loop must change, or it never stops.'].forEach(function(t){var p=el('p');p.innerHTML=t;rd.appendChild(p)});
+ box.appendChild(rd);qb.style.cssText='display:flex;flex-direction:column;gap:12px';box.appendChild(qb);
+ var GEN=[
+  function(){var s=pick([30,50,75,100,120]),b=s>=100?50:s>=50?20:0;return {code:['SET score = '+s,'IF score >= 100 THEN','   SET bonus = 50','ELSE IF score >= 50 THEN','   SET bonus = 20','ELSE','   SET bonus = 0','END IF','SHOW bonus'],q:'What does the program show?',ans:String(b),opts:['0','20','50','70']}},
+  function(){var f=pick([5,10,15,30]),o=pick([10,20,25,60]),go=f>10&&o>20;return {code:['SET fuel = '+f,'SET oxygen = '+o,'IF fuel > 10 AND oxygen > 20 THEN','   SHOW "GO"','ELSE','   SHOW "WAIT"','END IF'],q:'What does the program show?',ans:go?'GO':'WAIT',opts:['GO','WAIT','Nothing','An error']}},
+  function(){var d=r()<.5,al=r()<.5,out=d?(al?'ALARM':'WELCOME'):'CLOSED';return {code:['SET door_open = '+yn(d),'SET alarm_on = '+yn(al),'IF door_open THEN','   IF alarm_on THEN','      SHOW "ALARM"','   ELSE','      SHOW "WELCOME"','   END IF','ELSE','   SHOW "CLOSED"','END IF'],q:'What does the program show?',ans:out,opts:['ALARM','WELCOME','CLOSED','Nothing']}},
+  function(){var k=pick([3,4,5,6]),t=k*(k+1)/2;return {code:['SET n = 1','SET total = 0','WHILE n <= '+k,'   SET total = total + n','   SET n = n + 1','END WHILE','SHOW total'],q:'What does the program show?',ans:String(t),opts:uniq([t,t+k,t-1,k*k===t?k*k+2:k*k])}},
+  function(){var L=pick([2,3,4,5]);return {code:['SET lives = '+L,'SET rounds = 0','WHILE lives > 0','   SET lives = lives - 1','   SET rounds = rounds + 1','END WHILE','SHOW rounds'],q:'What does the program show?',ans:String(L),opts:uniq([L,L-1,L+1,0])}},
+  function(){var a=pick([2,3,4]),b=pick([6,7,8,9]);return {code:['SET a = '+a,'SET b = '+b,'SET temp = a','SET a = b','SET b = temp','SHOW a and b'],q:'What does the program show?',ans:'a = '+b+' and b = '+a,opts:['a = '+b+' and b = '+a,'a = '+a+' and b = '+b,'a = '+b+' and b = '+b,'a = '+a+' and b = '+a]}},
+  function(){var sc=pick([35,50,62,48,90]),pass=sc>=50;return {code:['Cell B2 holds the score: '+sc,'Cell C2 has this formula:','=IF(B2>=50,"Pass","Retake")'],q:'What does cell C2 show?',ans:pass?'Pass':'Retake',opts:['Pass','Retake','Error','0'],sheet:1}},
+  function(){var a=pick([35,50,62,80]),b=pick([40,55,70,90]),pass=a>=50&&b>=50;return {code:['Cell B2 holds the score of test 1: '+a,'Cell C2 holds the score of test 2: '+b,'Cell D2 has this formula:','=IF(AND(B2>=50,C2>=50),"Pass","Retake")'],q:'What does cell D2 show?',ans:pass?'Pass':'Retake',opts:['Pass','Retake','Error','0'],sheet:1}},
+  function(){var x=pick([3,5,7,10,12]),inr=x>5&&x<10;return {code:['SET x = '+x,'IF x > 5 AND x < 10 THEN','   SHOW "IN RANGE"','ELSE','   SHOW "OUT"','END IF'],q:'What does the program show?',ans:inr?'IN RANGE':'OUT',opts:['IN RANGE','OUT','Nothing','An error']}}];
+ var sheets=GEN.filter(function(f,i){return i===6||i===7}),plain=GEN.filter(function(f,i){return !(i===6||i===7)});
+ var pickedGens=shR(r,plain).slice(0,4).concat([shR(r,sheets)[0]]);
+ var chosen=shR(r,pickedGens).map(function(f,i){var t=f();return dynq('tc'+i,(t.sheet?'Spreadsheet '+(i+1)+': ':'Program '+(i+1)+': ')+t.q,shR(r,t.opts.slice()),t.ans,codeFig(t.code))});
+ chosen.forEach(function(q,i){q[2]=q[2].filter(function(o,k,a){return a.indexOf(o)===k});mcq(qb,q,r,function(){ok++;if(ok===chosen.length)g.finish(function(x){win(x)})},function(){g.wrong()},(i+1)+'. ')});
+ g.mount(box)}});
+
+/* ---------- Level 7: meet the micro:bit ---------- */
+LV.push({tag:'Level 10',title:'Meet the micro:bit',intro:'Next class you will meet a real micro:bit. It is a tiny computer that uses the same logic you used today. Tap each numbered part of the board to learn what it does.',
+hints:['Tap every numbered part on the board. A part you have found turns green.','Inputs send information IN to the computer. Outputs are what the computer does.','The questions at the end use what you read in the part boxes.'],
+build:function(box,win,r){
+ var P=[
+  ['LED display','OUTPUT','25 small red lights in a 5 by 5 grid. They can show pictures, letters and numbers.',40,26,60,48],
+  ['Button A','INPUT','A button you can use in your rules, for example IF button A is pressed.',6,38,22,22],
+  ['Button B','INPUT','A second button. You can mix both buttons: A AND B, or A OR B.',112,38,22,22],
+  ['Gold logo','INPUT','On the V2 board the gold logo is a touch button. Touch it like a third button.',62,10,16,12],
+  ['Microphone','INPUT','Hears sound, so a program can react to a clap. A small light shows when it is listening.',84,10,12,12],
+  ['Speaker','OUTPUT','Plays sounds and music. It is on the back of the V2 board.',44,76,18,12],
+  ['Motion sensor','INPUT','Feels shaking and tilting. It is called an accelerometer. The board also has a compass and a temperature sensor.',72,76,24,14],
+  ['Pins','CONNECTOR','Metal holes along the bottom edge. They connect other parts, like lights or buttons, to the board.',8,86,34,10],
+  ['USB port','POWER AND LOADING','You plug in a cable here to give power and to load your program onto the board.',58,0,24,8],
+  ['Radio','COMMUNICATION','Lets micro:bits send messages to each other without wires, like tiny walkie-talkies.',100,76,22,12]];
+ var svg=document.createElementNS(SVGNS,'svg');svg.setAttribute('viewBox','0 0 140 100');svg.setAttribute('width','100%');svg.style.cssText='max-width:560px;background:#0A0F1E;border-radius:12px';svg.setAttribute('role','img');svg.setAttribute('aria-label','A micro:bit board with ten numbered parts');
+ var found={},info=el('div','read'),cnt=el('p','sub','Parts found: 0 of 10'),qd=false,g=Gate(r),qb=el('div');qb.style.cssText='display:flex;flex-direction:column;gap:12px';
+ info.appendChild(el('p',null,'Tap a numbered part on the board.'));
+ var d='<rect x="2" y="4" width="136" height="92" rx="10" fill="#1F2722" stroke="#76B900" stroke-width="2"/>';
+ for(var y=0;y<5;y++)for(var x=0;x<5;x++)d+='<circle cx="'+(48+x*11)+'" cy="'+(34+y*9)+'" r="2.4" fill="#FF6B6B"/>';
+ d+='<circle cx="17" cy="49" r="8" fill="#EDF2EA"/><text x="17" y="52" font-size="8" font-weight="700" fill="#0E1210" text-anchor="middle">A</text><circle cx="123" cy="49" r="8" fill="#EDF2EA"/><text x="123" y="52" font-size="8" font-weight="700" fill="#0E1210" text-anchor="middle">B</text>';
+ d+='<rect x="63" y="11" width="14" height="10" rx="5" fill="#FFD166"/><circle cx="90" cy="16" r="3.5" fill="#0E1210" stroke="#9fb0a5" stroke-width="1"/><circle cx="53" cy="82" r="5" fill="#0E1210" stroke="#9fb0a5" stroke-width="1"/><path d="M50 80h6M50 82h6M50 84h6" stroke="#9fb0a5" stroke-width=".8"/>';
+ d+='<rect x="74" y="78" width="20" height="10" fill="#2b3a31" stroke="#9fb0a5" stroke-width="1"/><path d="M76 78v-2M80 78v-2M84 78v-2M88 78v-2M92 78v-2" stroke="#9fb0a5" stroke-width="1"/>';
+ d+='<g fill="#FFD166"><rect x="10" y="87" width="6" height="8"/><rect x="18" y="87" width="6" height="8"/><rect x="26" y="87" width="6" height="8"/><rect x="34" y="87" width="6" height="8"/></g><path d="M60 0h20v6H60z" fill="#9fb0a5"/><path d="M104 86l4-6 4 6 4-6 4 6" fill="none" stroke="#5AA9FF" stroke-width="1.5"/>';
+ svg.innerHTML=d;
+ P.forEach(function(p,i){var gr=document.createElementNS(SVGNS,'g');gr.style.cursor='pointer';gr.setAttribute('tabindex','0');gr.setAttribute('role','button');gr.setAttribute('aria-label',p[0]);
+  var rc=document.createElementNS(SVGNS,'rect');rc.setAttribute('x',p[3]);rc.setAttribute('y',p[4]);rc.setAttribute('width',p[5]);rc.setAttribute('height',p[6]);rc.setAttribute('rx','4');rc.setAttribute('fill','rgba(255,209,102,.14)');rc.setAttribute('stroke','#FFD166');rc.setAttribute('stroke-width','1.2');
+  var bg=document.createElementNS(SVGNS,'circle');bg.setAttribute('cx',p[3]+3);bg.setAttribute('cy',p[4]+3);bg.setAttribute('r','4.5');bg.setAttribute('fill','#FFD166');
+  var tx=document.createElementNS(SVGNS,'text');tx.setAttribute('x',p[3]+3);tx.setAttribute('y',p[4]+5.5);tx.setAttribute('text-anchor','middle');tx.setAttribute('font-size','6');tx.setAttribute('font-weight','700');tx.setAttribute('fill','#0E1210');tx.textContent=String(i+1);
+  gr.appendChild(rc);gr.appendChild(bg);gr.appendChild(tx);svg.appendChild(gr);
+  function show(){info.innerHTML='';var h=el('p',null,(i+1)+'. '+p[0]+' ('+p[1]+')');h.style.fontWeight='700';info.appendChild(h);info.appendChild(el('p',null,p[2]));
+   if(!found[i]){found[i]=true;rc.setAttribute('fill','rgba(118,185,0,.5)');bg.setAttribute('fill','#76B900');cnt.textContent='Parts found: '+Object.keys(found).length+' of 10';
+    if(Object.keys(found).length===10&&!qd){qd=true;ask()}}}
+  gr.addEventListener('click',show);gr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')show()})});
+ function ask(){qb.appendChild(el('p','sub','You found all the parts. Now solve the Moon base problems.'));var ok=0;
+  QB.board.forEach(function(q,i){mcq(qb,q,r,function(){ok++;if(ok===QB.board.length)g.finish(function(x){win(x)})},function(){g.wrong()},(i+1)+'. ')})}
+ var cx=el('div','read');cx.appendChild(el('p',null,'Next class you will type real code like this. The && means AND, just like in your levels today:'));var pre=el('pre');pre.style.cssText='margin:0;font:600 14px/1.5 monospace;white-space:pre-wrap;color:#EDF2EA';pre.textContent='if (input.buttonIsPressed(Button.A) && input.buttonIsPressed(Button.B)) {\n    basic.showIcon(IconNames.Heart)\n}';cx.appendChild(pre);
+ var lk=el('div','read');lk.appendChild(el('p',null,'Before the next class: look at the official micro:bit start page and try the MakeCode editor on your own device.'));
+ var l1=document.createElement('a');l1.href='https://microbit.org/get-started/getting-started/power-up-and-play/';l1.target='_blank';l1.rel='noopener noreferrer';l1.textContent='microbit.org: power up and play';
+ var l2=document.createElement('a');l2.href='https://makecode.microbit.org/';l2.target='_blank';l2.rel='noopener noreferrer';l2.textContent='MakeCode editor for micro:bit';
+ var lp=el('p');lp.appendChild(l1);lp.appendChild(document.createTextNode('   '));lp.appendChild(l2);lk.appendChild(lp);
+ [svg,cnt,info,qb,cx,lk].forEach(function(n){box.appendChild(n)});g.mount(box)}});
+
+/* ---------- Level 9: summary and signature ---------- */
+LV.push({tag:'Level 11',title:'Study summary and signature',intro:'Last step before the final test. Read the summary of today\'s class. It is what the exam will ask about. Then sign to say you read it.',
+hints:['Read all 14 points, then tick the box.','Type your first name as you wrote it at the start, then press Sign.'],
+build:function(box,win,r){
+ var pts=['A computer decides with two values: <b>ON (TRUE, 1)</b> and <b>OFF (FALSE, 0)</b>.',
+  'Every rule has <b>inputs</b>, a <b>rule</b> and an <b>output</b>. The box that applies the rule is a <b>gate</b>.',
+  '<b>AND</b> is ON only when BOTH inputs are ON. <b>OR</b> is ON when AT LEAST ONE input is ON. <b>NOT</b> flips a value.',
+  'A <b>truth table</b> lists every setting of the inputs and the output for each. <b>n inputs make 2 to the power n rows</b>: 2 inputs have 4 rows, 3 inputs have 8, 4 inputs have 16.',
+  '<b>Multi-level logic</b>: gates in layers. The wire from one gate goes into the next gate. Work out the first layer first, then the next. <b>Brackets</b> show what is worked out first.',
+  'Rules in words become <b>IF ... THEN</b> lines. The part after IF is the <b>condition</b>. Game designers write rules like IF rock_hit AND NOT shield_on THEN lose a life, and test every combination of the conditions.',
+  '<b>Logic in real life</b>: search engines (AND, OR, NOT and brackets), phone Do Not Disturb rules, two-step login (password AND code) and spreadsheet IF formulas all use the same logic you learned today.',
+  '<b>Predicting text</b>: phone autocomplete and chatbots (LLMs) pick the next word that most often follows, using counts learned from lots of text. They predict likely words, so they can sound sure and still be wrong.',
+  '<b>Pseudocode</b> is a program in plain words. <b>IF ... ELSE IF ... ELSE</b> is checked in order, and the first line that fits wins. So the order of the lines matters.',
+  'A <b>decoder</b> turns a binary code into exactly one active output. 2 inputs choose between 4 outputs, 3 inputs between 8. In programs the same idea is a <b>SWITCH</b> with a <b>CASE</b> for each value and a <b>DEFAULT</b> for everything else.',
+  'A <b>bug</b> is a mistake in a program. Common bugs: AND instead of OR, a missing NOT, > instead of >=, and resetting a value instead of changing it. Test with <b>all the cases</b>, not just one.',
+  '<b>Programming logic</b>: variables hold values. A comparison (&lt; &lt;= &gt; &gt;= == !=) gives ON or OFF. Conditions join with AND, OR and NOT, written <b>&&</b>, <b>||</b> and <b>!</b> in many languages. A <b>WHILE</b> loop repeats while its condition is ON. To <b>trace</b> code, follow it line by line and write down every variable.',
+  'A <b>micro:bit</b> is a tiny computer. Its inputs are buttons, the gold touch logo, the microphone and the motion sensor. Its outputs are the LED display and the speaker. It uses the same AND, OR and NOT logic: IF A AND B THEN heart is written <b>if (A && B)</b> in MakeCode.'];
+ var rd=el('div','read');pts.forEach(function(t,i){var p=el('p');p.innerHTML=(i+1)+'. '+t;rd.appendChild(p)});box.appendChild(rd);
+ box.appendChild(el('p','sub','Exam hints: fill in a truth table, work through a layered circuit, write an IF line from a sentence, trace code with variables and loops, use a switch, find the bug in a rule, and name micro:bit inputs and outputs.'));
+ var lab=document.createElement('label');lab.className='notl';lab.style.fontSize='16px';var cb=document.createElement('input');cb.type='checkbox';lab.appendChild(cb);lab.appendChild(document.createTextNode(' I read the whole summary and I will study it for the exam.'));box.appendChild(lab);
+ var row=el('div','row'),inp=el('input');inp.type='text';inp.maxLength=20;inp.placeholder='Your first name';inp.style.width='min(100%,240px)';inp.setAttribute('aria-label','Sign with your first name');var sb=el('button','btn go','Sign');row.appendChild(inp);row.appendChild(sb);box.appendChild(row);
+ var msg=el('p','msg');box.appendChild(msg);
+ sb.addEventListener('click',function(){var v=inp.value.trim().toLowerCase();
+  if(!cb.checked){msg.className='msg bad';msg.textContent='Tick the box first to say you read it.';return}
+  if(!v||v.indexOf(NAME.toLowerCase())!==0){msg.className='msg bad';msg.textContent='Type your first name, the same as at the start.';return}
+  var dt=new Date().toISOString().slice(0,10);sb.disabled=true;inp.disabled=true;cb.disabled=true;
+  var sg=el('div','res');sg.appendChild(el('small',null,'Signed'));sg.appendChild(document.createTextNode(NAME+' read the summary on '+dt));box.appendChild(sg);
+  msg.className='msg good';msg.textContent='Signed. Keep this summary to study for the exam.';win('signed '+dt)})}});
+
+/* ---------- Level 10: final revision of all classes ---------- */
+LV.push({tag:'Level 12',title:'Final revision: all classes',intro:'Last level! 20 questions from all five classes: computer parts, binary, the internet, connections and logic. A wrong answer locks that question for 2 seconds and adds an extra question (up to 5 extra).',
+hints:['Think about what each class taught: parts of a computer, binary, how a message travels, ways to connect, and logic.','Take your time. A wrong answer only locks the question for 2 seconds.','The first three questions are about last class.'],
+build:function(box,win,r){
+ var g=Gate(r,5,2),qb=el('div'),cnt=el('p','sub','Right: 0 of 20');qb.style.cssText='display:flex;flex-direction:column;gap:12px';
+ box.appendChild(cnt);box.appendChild(qb);g.mount(box);
+ var sel=shR(r,QB.revise.concat(shR(r,QB.final).slice(0,17))),ok=0;
+ sel.forEach(function(q,i){var qq=q.slice();qq.lk=2;mcq(qb,qq,r,function(){ok++;cnt.textContent='Right: '+ok+' of 20';if(ok===20)g.finish(function(x){win(x)})},function(){g.wrong()},(i+1)+'. ')})}});
+
+var ICO=['lock','laptop','router','door','scroll','scroll','dc','rocket','laptop','moon','scroll','lock'];
+function ico(k){var v=I[k];return typeof v==='function'?v(7):v}
+var CAP=['Doors, switches and simple yes or no rules.','Flip the switches and fill in the truth tables.','Gates in layers. Work from the left!','Search like a pro: AND, OR, NOT and brackets!','Find the bug before the rover crashes!','Be the model: count the words, then predict the next one!','One code, one door. Decoders pick one of many.','Rules run games, phones and logins. Write them!','Be the computer: trace the code line by line.','Next class you meet a real micro:bit. Tap the parts!','Almost there. Read the summary and sign it!','Final check! What do you remember from all five classes?'];
+CAP.forEach(function(c,i){LV[i].cap=c});
+LV[0].art=function(){return SC(F(I.door,'door'),F(I.lock,'rule'),F(I.laptop,'computer'))};
+LV[1].art=function(){return SC(F(I.laptop,'switch A'),F(I.laptop,'switch B'),AR,F(I.lock,'gate'),AR,F(I.cloud,'lamp'))};
+LV[2].art=function(){return SC(F(I.laptop,'A B C'),AR,F(I.lock,'layer 1'),AR,F(I.lock,'layer 2'),AR,F(I.cloud,'Out'))};
+LV[3].art=function(){return SC(F(I.laptop,'your search'),AR,F(I.cloud,'12 pages'),AR,F(I.scroll,'results'))};
+LV[4].art=function(){return SC(F(I.rocket,'rover'),F(I.scroll,'buggy code'))};
+LV[5].art=function(){return SC(F(I.scroll,'training text'),AR,F(I.laptop,'the model'),AR,F(I.cloud,'next word'))};
+LV[6].art=function(){return SC(F(I.laptop,'code 10'),AR,F(I.dc,'decoder'),AR,F(I.door,'door 2'))};
+LV[7].art=function(){return SC(F(I.moon,'game'),F(I.laptop,'phone'),F(I.lock,'login'),AR,F(I.scroll,'IF rules'))};
+LV[8].art=function(){return SC(F(I.scroll,'the code'),AR,F(I.laptop,'you are the computer'),AR,F(I.cloud,'output'))};
+LV[9].art=function(){return SC(F(I.board,'micro:bit'))};
+LV[10].art=function(){return SC(F(I.scroll,'study summary'),F(I.watch,'for the exam'))};
+LV[11].art=function(){return SC(F(I.laptop,'Class 1'),F(I.pk(1,'#FFD166'),'Class 2'),F(I.env,'Class 3'),F(I.sat,'Class 4'),F(I.board,'Class 5'))};
+LV[1].think={ico:'lock',read:'A gate is a tiny decision maker. With two inputs there are only 4 settings: OFF-OFF, OFF-ON, ON-OFF and ON-ON. AND is ON for just one of them. OR is ON for three. Engineers list all the settings in a truth table, so nothing is forgotten.',q:QB.think2};
+LV[2].think={ico:'lock',read:'Big circuits are built from small gates in layers. To understand one, work from the first layer to the last and write down every wire. With 3 inputs there are 8 settings, with 4 inputs 16. Each new input DOUBLES the rows.',q:QB.think3};
+LV[3].think={ico:'laptop',read:'Every time you search, the engine applies logic to millions of pages. AND narrows the search to fewer pages. OR widens it to more. NOT removes pages you do not want. Brackets decide what is checked together, just like in circuits and IF lines.',q:QB.think4s};
+LV[4].think={ico:'scroll',read:'Finding bugs is a big part of programming. A rule can look right and still be wrong in one case. That is why programmers test with several examples, especially at the edges, like a score of exactly 50.',q:QB.think4};
+LV[5].think={ico:'laptop',read:'Chatbots such as ChatGPT work on the same idea as your phone keyboard, only far bigger: they learned from billions of sentences which words tend to follow which. They write one word at a time, each time choosing a likely next word. They do not look things up, so they can sound confident and still be wrong.',q:QB.think5};
+LV[6].think={ico:'dc',read:'A decoder chooses ONE output from a binary code. 2 inputs give 4 choices, 3 inputs give 8. A switch statement in a program does the same job: one value in, one matching CASE runs, and DEFAULT catches everything else.',q:QB.think6};
+LV[7].think={ico:'rocket',read:'Rules run games, phones and logins. Every rule has conditions joined by AND, OR and NOT. Designers test each rule with every combination of its conditions, because a bug can hide in a combination nobody tried.',q:QB.think8g};
+LV[8].think={ico:'laptop',read:'When a program surprises you, you trace it: you do what the computer does, line by line, and write down every variable after every line. Tracing is the best way to find where a program goes wrong, even before you run it.',q:QB.think9};
+
+var root=$('#levels'),NS='http://www.w3.org/2000/svg',net=$('#net'),nmsg=$('#netmsg');
+var st=[];for(var q=0;q<=LV.length;q++)st.push(q===0?'open':'locked');
+function mk(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e}
+function NX(i){return 50+i*(600/LV.length)}
+function drawNet(){net.textContent='';
+ for(var i=0;i<LV.length;i++)net.appendChild(mk('line',{x1:NX(i),y1:38,x2:NX(i+1),y2:38,stroke:st[i]==='done'?'#76B900':'#3b473d','stroke-width':st[i]==='done'?5:3}));
+ for(var j=0;j<=LV.length;j++){var last=j===LV.length,s=st[j],g=mk('g',{});
+  g.appendChild(mk('circle',{cx:NX(j),cy:38,r:last?22:18,fill:s==='done'?'#76B900':(s==='open'?'#1F2722':'#171D19'),stroke:s==='open'?'#FFD166':(s==='done'?'#76B900':'#3b473d'),'stroke-width':s==='open'?4:3}));
+  var t=mk('text',{x:NX(j),y:44,'text-anchor':'middle','font-size':last?12:16,'font-weight':700,fill:s==='done'?'#0E1210':'#EDF2EA'});t.textContent=last?'Moon':String(j+1);g.appendChild(t);
+  var u=mk('text',{x:NX(j),y:82,'text-anchor':'middle','font-size':11,fill:'#9AA79A'});u.textContent=s==='done'?'done':(s==='open'?'you are here':(last?'goal':'locked'));g.appendChild(u);net.appendChild(g)}}
+function sendPacket(i,cb){
+ nmsg.className='msg';nmsg.textContent='Packet sent to '+(i+1<LV.length?'level '+(i+2):'the Moon base')+'…';
+ var p=mk('circle',{cx:NX(i),cy:38,r:9,fill:'#5AA9FF',stroke:'#fff','stroke-width':2});net.appendChild(p);
+ var t0=null,x0=NX(i),x1=NX(i+1);
+ function step(ts){if(t0===null)t0=ts;var f=Math.min(1,(ts-t0)/1100);p.setAttribute('cx',x0+(x1-x0)*f);
+  if(f<1){requestAnimationFrame(step)}else{net.removeChild(p);nmsg.className='msg good';nmsg.textContent='Packet received. '+(i+1<LV.length?'Level '+(i+2)+' is unlocked.':'Mission complete.');cb()}}
+ requestAnimationFrame(step)}
+LV.forEach(function(l,i){var c=el('section','stg locked'),h=el('h2');h.appendChild(el('small',null,l.tag));h.appendChild(document.createTextNode(l.title));
+ var body=el('div');body.style.cssText='display:flex;flex-direction:column;gap:14px';var hd=el('div');hd.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px';hd.appendChild(h);var hi=el('div','ti');hi.innerHTML=ico(ICO[i]);hi.querySelector('svg').style.cssText='width:76px;height:62px;margin:0';hd.appendChild(hi);c.appendChild(hd);c.appendChild(body);root.appendChild(c);cards.push({c:c,b:body,h:h,built:false})});
+function sha(str){var K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+ function r(n,x){return (x>>>n)|(x<<(32-n))}
+ var b=unescape(encodeURIComponent(str)),l=b.length,w=[],i,j;
+ for(i=0;i<l;i++)w[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);
+ w[l>>2]|=0x80<<(24-(l%4)*8);w[(((l+8)>>6)+1)*16-1]=l*8;
+ for(i=0;i<w.length;i++)w[i]=w[i]|0;
+ var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ for(var o=0;o<w.length;o+=16){var a=H.slice(),W=[];
+  for(j=0;j<64;j++){
+   if(j<16)W[j]=w[o+j]|0;else{var s0=r(7,W[j-15])^r(18,W[j-15])^(W[j-15]>>>3),s1=r(17,W[j-2])^r(19,W[j-2])^(W[j-2]>>>10);W[j]=(W[j-16]+s0+W[j-7]+s1)|0}
+   var S1=r(6,a[4])^r(11,a[4])^r(25,a[4]),ch=(a[4]&a[5])^(~a[4]&a[6]),t1=(a[7]+S1+ch+K[j]+W[j])|0,S0=r(2,a[0])^r(13,a[0])^r(22,a[0]),mj=(a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2]),t2=(S0+mj)|0;
+   a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]]}
+  for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}
+ return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8)}).join('')}
+var TH='48290cf691c41cbc99b2396d2e5313ccfba91987b384e6d8f08b951fa5045e83';
+var SK='logic-lab-class5',codes={};
+try{codes=JSON.parse(localStorage.getItem(SK))||{}}catch(e){codes={}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(codes))}catch(e){}}
+
+function finale(){var f=el('section','stg pass');f.appendChild(el('h2','','Mission complete'));var fs=el('div');fs.innerHTML=FIN();f.appendChild(fs);var tot=0,sk=0;for(var q=0;q<LV.length;q++){var cc=String(codes[q]||'');var mm=/(\d+) mistakes?/.exec(cc);if(mm)tot+=+mm[1];if(cc==='(skipped)')sk++}var lab=tot<=3?'Gold':tot<=8?'Silver':tot<=15?'Bronze':'Keep practicing';var sc=el('div','res');sc.appendChild(el('small',null,'Quality score'));sc.appendChild(document.createTextNode(tot+' wrong answer'+(tot===1?'':'s')+' · '+lab+(sk?' · '+sk+' level'+(sk===1?'':'s')+' skipped':'')));f.appendChild(sc);f.appendChild(el('p','sub','Fewer wrong answers means a higher score: Gold is 0 to 3, Silver 4 to 8, Bronze 9 to 15. The Moon base is back online. Tell your teacher: all 12 codes done and your quality score.'));root.appendChild(f);f.scrollIntoView({behavior:'smooth',block:'start'})}
+function markDone(i,code){var k=cards[i];k.c.classList.remove('locked','open');k.c.classList.add('pass');k.b.textContent='';
+ var r=el('div','res');r.appendChild(el('small',null,'Level '+(i+1)+' done · result code'));r.appendChild(document.createTextNode(code));k.b.appendChild(r);st[i]='done'}
+function setStates(n){for(var z=0;z<=LV.length;z++)st[z]=z<n?'done':(z===n?'open':'locked')}
+function skipTo(n){var c0=0;while(c0<LV.length&&st[c0]==='done')c0++;
+ if(n<=c0)return false;
+ for(var i=c0;i<n;i++){if(codes[i]===undefined)codes[i]='(skipped)';markDone(i,codes[i])}
+ save();setStates(n);drawNet();open(n);cards[n].c.scrollIntoView({behavior:'smooth',block:'start'});return true}
+function open(i){var k=cards[i],l=LV[i];k.c.classList.remove('locked');k.c.classList.add('open');k.b.textContent='';
+ k.b.appendChild(el('p','sub',l.intro));
+ if(l.art){var ad=el('div');ad.innerHTML=l.art();k.b.appendChild(ad)}
+ if(l.cap){var cr=el('div','cap');cr.innerHTML='<div class="ca">'+I.astro+'</div>';var bb=el('div','bub',l.cap);cr.appendChild(bb);k.b.insertBefore(cr,k.b.children[1])}
+ var inner=el('div');inner.style.cssText='display:flex;flex-direction:column;gap:14px';k.b.appendChild(inner);
+ var hb=el('button','btn','Need a hint?'),hbox=el('div'),hi=0;hb.addEventListener('click',function(){
+  if(hi<l.hints.length){hbox.textContent='';hbox.appendChild(el('div','hint',l.hints[hi]));hi++;if(hi>=l.hints.length)hb.textContent='No more hints. Ask your teacher.'}});
+ l.build(inner,function(extra){var m=typeof extra==='number'?extra:0,note=typeof extra==='string'?extra:'',hasM=typeof extra==='number'||!!l.think;
+  function fin(t){win(i,lc(i)+(note?' · '+note:'')+(hasM?' · '+mt(m+(t||0)):''),hb,hbox)}
+  if(l.think){think(inner,l.think,function(x){fin(x)},mk32(SEED+(i+1)*104729))}else fin(0)},mk32(SEED+(i+1)*7919));
+ k.b.appendChild(hb);k.b.appendChild(hbox);k.hb=hb}
+function win(i,code,hb,hbox){codes[i]=code;save();var k=cards[i];k.c.classList.remove('open');k.c.classList.add('pass');
+ var r=el('div','res');r.appendChild(el('small',null,'Level '+(i+1)+' done · result code'));r.appendChild(document.createTextNode(code));
+ k.b.appendChild(r);if(hb)hb.hidden=true;if(hbox)hbox.hidden=true;
+ st[i]='done';drawNet();
+ sendPacket(i,function(){st[i+1]='open';drawNet();
+  if(i+1<LV.length){open(i+1);cards[i+1].c.scrollIntoView({behavior:'smooth',block:'start'})}
+  else{st[i+1]='done';drawNet();finale()}})}
+cards.forEach(function(k,i){if(i>0){k.b.appendChild(el('p','sub','Locked. Finish level '+i+' to open this one.'))}});
+var who=el('p','sub','Engineer '+NAME);$('#net').parentNode.insertBefore(who,$('#net'));
+var n0=0;while(n0<LV.length&&codes[n0]!==undefined){markDone(n0,codes[n0]);n0++}
+if(n0>=LV.length){setStates(LV.length);st[LV.length]='done';drawNet();finale()}else{setStates(n0);drawNet();open(n0)}
+(function(){var d=el('details');d.hidden=!/[?&#]teacher/.test(location.search+location.hash);var hc=0,h1=$('h1');if(h1)h1.addEventListener('click',function(){hc++;if(hc>=5){d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth',block:'end'})}});d.style.cssText='color:var(--muted);margin-top:6px';d.appendChild(el('summary',null,'Teacher tools'));
+ var row=el('div','row');row.style.marginTop='8px';var pin=el('input');pin.type='password';pin.placeholder='PIN';pin.style.width='110px';pin.setAttribute('aria-label','Teacher PIN');
+ var sel=document.createElement('select');sel.setAttribute('aria-label','Skip to level');LV.forEach(function(l,i){if(i>0){var o=document.createElement('option');o.value=i;o.textContent='Skip to level '+(i+1)+': '+l.title;sel.appendChild(o)}});
+ var go=el('button','btn','Skip'),rs=el('button','btn','Reset progress'),tm=el('p','msg');
+ go.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+  tm.className='msg good';tm.textContent=skipTo(+sel.value)?'Skipped ahead.':'Already at or past that level.'});
+ rs.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+  try{localStorage.removeItem(SK);localStorage.removeItem(NK)}catch(e){}location.hash='';location.reload()});
+ [pin,sel,go,rs].forEach(function(x){row.appendChild(x)});d.appendChild(row);
+ var r2=el('div','row');r2.style.marginTop='8px';var nm=el('input');nm.type='text';nm.placeholder='Student first name';nm.style.width='180px';nm.setAttribute('aria-label','Student name');var sc=el('button','btn','Show codes'),cl=el('p','msg');
+ sc.addEventListener('click',function(){if(sha(pin.value.trim())!==TH){tm.className='msg bad';tm.textContent='Wrong PIN.';return}
+  var n=nm.value.trim();if(!n){tm.className='msg bad';tm.textContent='Type a name.';return}
+  var out=[];for(var q=0;q<12;q++)out.push('L'+(q+1)+': '+n.charAt(0).toUpperCase()+'-'+sha(n.toLowerCase()+'|L'+q+'|'+SALT).substr(0,4).toUpperCase());
+  cl.className='msg';cl.textContent=out.join('   ')});
+ r2.appendChild(nm);r2.appendChild(sc);d.appendChild(r2);d.appendChild(cl);d.appendChild(tm);root.parentNode.appendChild(d)})();
+
+})();
+</script>
+</body>
+</html>
